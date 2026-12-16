@@ -20,7 +20,7 @@ After=systemd-networkd.service
 Wants=systemd-networkd.service
 
 [Service]
-Type=oneshot
+Type=exec
 ExecStart=/usr/local/sbin/tx2nx-eth0-retry
 
 [Install]

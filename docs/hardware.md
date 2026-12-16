@@ -7,7 +7,7 @@ Jetson TX2 NX (P3636-0001, 4 GB, 16 GB eMMC) on an Auvidea JN30D, Ubuntu 26.04.1
 
 | Block | State | How it was tested / what is left |
 |---|---|---|
-| Boot from eMMC | works | stock bootloader + extlinux, fallback entries; login screen after ~1 min 20 s |
+| Boot from eMMC | works | stock bootloader + extlinux, fallback entries; 11 s to graphical.target (systemd-analyze) |
 | eMMC | works | HS400 157 MHz, 223 MB/s read, 57 MB/s write, no tuning errors (needs `max-clk-limit` in the DT) |
 | CPU 4× A57 + 2× Denver | works | 6 cores online at 2.04 GHz; cpufreq per cluster; limits verified by loop timing |
 | Power modes | works | `nvpmodel` MAXN (default), MAXQ, MAXP_CORE_ALL, MAXP_CORE_ARM; `jetson_clocks`; mode kept across reboots; no EMC cap |

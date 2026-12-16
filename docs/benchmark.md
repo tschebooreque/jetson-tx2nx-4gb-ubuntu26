@@ -1,0 +1,24 @@
+# TX2 NX: Ubuntu 26.04 (kernel 5.10, this port) vs stock Ubuntu 18.04 (L4T R32.7.6, kernel 4.9) — 16.12.2026
+
+Two TX2 NX modules (P3636-0001) on JN30D carriers, both MAXN (CPU 2.035 GHz, GPU 1.3 GHz), no jetson_clocks.
+26.04: eMMC root, DTB p1, boot label u26q1. 18.04: stock, root on NVMe, isolcpus=1-2 (stock cmdline).
+CPU/memory: the same static binary (bench.c, gcc-11 -O2) on both. GPU: gpubench.cu built on each board with its own
+nvcc (11.4 / 10.2). Best of 3 runs (GPU: after warm-up). Scripts: bench/ (run.sh, bench.c, gpubench.cu).
+
+| Test | 26.04 | 18.04 | Note |
+|---|---|---|---|
+| Kernel + userspace boot (systemd-analyze) | 3.3 s + 7.8 s = 11.1 s | 2.7 s + 4.1 s = 6.8 s | 26.04 was 50 s + 30 s before "quiet" and the eth retry fix |
+| Memory used at idle | 0.55 GB | 2.1 GB | 18.04: 13 days up, desktop session |
+| Integer, 1 thread (Mops) | 337 | 335 | same |
+| Integer, all cores | 2017 | 1281 | 18.04 keeps the 2 Denver cores isolated |
+| Float, 1 thread | 126.6 | 125.7 | same |
+| Float, all cores | 757 | 469 | as above |
+| Memory copy / triad (GB/s) | 8.1 / 6.9 | 8.2 / 7.1 | same |
+| openssl sha256, 6 processes (16 KiB blocks) | 5.71 GB/s | 3.64 GB/s | OpenSSL 3 vs 1.1 |
+| openssl sha256, 1 process | 0.90 GB/s | 0.91 GB/s | same |
+| gzip -6, 200 MB text | 15.9–18.9 s | 21.6 s | gzip 1.13 vs 1.6 |
+| GPU FMA (GFLOPS) | 375 | 376 | same peak; 26.04's GPU governor ramps up more slowly (first runs 180–300) |
+| GPU device copy (GB/s) | 35.9 | 38.5 | -7 %; EMC on 26.04 is 1600 MHz (18.04's EMC rate not readable without root) |
+| CPU<->GPU copy, pinned (GB/s) | 21.2 | 18.2 | +16 % |
+| deviceQuery | PASS (CUDA 11.4) | PASS (CUDA 10.2) | |
+| Disk | eMMC: read ~240 MB/s, write 53–80 MB/s | NVMe: read ~750, write ~550 MB/s | different media, not comparable |

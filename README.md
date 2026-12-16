@@ -16,7 +16,7 @@ TX2 (Tegra186) support that R35 dropped carried back, and an Ubuntu 26.04.1 root
 
 See [docs/hardware.md](docs/hardware.md) for the full table and how each item was tested.
 
-- Boot from eMMC to the XFCE login in about 1 min 20 s; eMMC in HS400 at 157 MHz (223 MB/s read)
+- Boot from eMMC in about 11 s (kernel 3 s + userspace 8 s); eMMC in HS400 at 157 MHz (223 MB/s read)
 - All six CPU cores (4× Cortex-A57 + 2× Denver) with cpufreq per cluster; `nvpmodel` power modes
   (MAXN by default) and `jetson_clocks`; `jtop`
 - GPU (GP10B) with OpenGL 4.6 desktop (NVIDIA's X driver) and CUDA 11.4; railgating and ELPG on
@@ -46,7 +46,7 @@ See [docs/hardware.md](docs/hardware.md) for the full table and how each item wa
 | `scripts/emmc/` | On the board: put the 26.04 root, kernel and DTB on the eMMC and add boot entries |
 | `scripts/setup/` | On the board: desktop, power modes, jtop, keys, Ethernet retry, USB device mode, DPMS |
 | `overlay/` | Configuration files copied into the root as they are |
-| `docs/` | [Architecture](docs/architecture.md), [hardware](docs/hardware.md), [eMMC install](docs/install-emmc.md), [known issues](docs/known-issues.md), [sources](docs/sources.md) |
+| `docs/` | [Architecture](docs/architecture.md), [hardware](docs/hardware.md), [eMMC install](docs/install-emmc.md), [known issues](docs/known-issues.md), [benchmark vs 18.04](docs/benchmark.md), [sources](docs/sources.md) |
 
 ## Safety
 

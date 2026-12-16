@@ -8,7 +8,7 @@ QSPI (stock R32.7, untouched): MB1 -> MB2 -> CBoot -> U-Boot 2020.04
      -> LINUX  /boot/Image-5.10-tx2nx-k11      (Linux 5.10.216, this project)
         INITRD /boot/initrd-tx2nx-u26          (small initrd: mounts mmcblk0p1, switches into /u26)
         FDT    /boot/dtb/tx2nx-u26-emmc-hdr40-p1.dtb
-        APPEND root=/dev/mmcblk0p1 ... u26dir=/u26 arm-smmu.disable_bypass=0
+        APPEND quiet root=/dev/mmcblk0p1 ... u26dir=/u26 arm-smmu.disable_bypass=0
 ```
 
 The Ubuntu 26.04 root lives in the directory `/u26` of the same ext4 file system that held the stock

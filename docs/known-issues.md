@@ -13,5 +13,7 @@
 - **Ethernet:** rarely the first open fails with "Failed to reset the dma"; `tx2nx-eth0-retry.service`
   brings the interface up again.
 - **cpu and aux thermal zones** return EINVAL.
-- **Boot takes ~1 min 20 s**, about 50 s of it in the kernel.
+- **Keep `quiet` on the kernel command line.** Without it every kernel message goes synchronously to the
+  115200-baud UART console and the kernel phase takes ~50 s instead of ~3 s.
+- **GPU clock ramps up slowly** under the R35 podgov governor; short CUDA runs reach full speed after a few seconds.
 - **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.
