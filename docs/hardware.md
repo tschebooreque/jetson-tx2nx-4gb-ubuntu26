@@ -15,7 +15,7 @@ Jetson TX2 NX (P3636-0001, 4 GB, 16 GB eMMC) on an Auvidea JN30D, Ubuntu 26.04.1
 | Ethernet | works | DHCP, SSH; a rare "Failed to reset the dma" on first open is retried by a service |
 | USB host 2.0/3.0 | works | keyboard, mouse; USB 3.0 storage not tested |
 | USB device mode | works | RNDIS + ECM bridge 192.168.55.1, DHCP for the host, serial console on ttyGS0 |
-| GPU GP10B, CUDA 11.4 | works | deviceQuery, vectorAdd, CUDA samples; railgating and ELPG on |
+| GPU GP10B, CUDA 11.4 | works | deviceQuery, vectorAdd, CUDA samples; ELPG on; railgating off as in stock L4T (no idle saving measured) |
 | host1x | works | real syncpoints, channels |
 | NVDEC H.264/H.265 | works | 1080p 300/300 frames, luma bit-identical to libav |
 | NVENC H.264/H.265 | works | 1080p, Y 31.5 dB, U/V 40+ dB against the source |

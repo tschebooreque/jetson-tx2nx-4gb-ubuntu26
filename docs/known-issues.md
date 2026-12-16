@@ -15,5 +15,6 @@
 - **cpu and aux thermal zones** return EINVAL.
 - **Keep `quiet` on the kernel command line.** Without it every kernel message goes synchronously to the
   115200-baud UART console and the kernel phase takes ~50 s instead of ~3 s.
-- **GPU clock ramps up slowly** under the R35 podgov governor; short CUDA runs reach full speed after a few seconds.
+- **GPU device-memory copies are ~7 % slower than on stock 18.04** (same 1600 MHz EMC); probably the memory-controller
+  latency/PTSA settings that are skipped (the 'before MC init' warnings).
 - **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.

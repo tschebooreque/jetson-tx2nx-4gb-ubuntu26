@@ -17,7 +17,7 @@ nvcc (11.4 / 10.2). Best of 3 runs (GPU: after warm-up). Scripts: bench/ (run.sh
 | openssl sha256, 6 processes (16 KiB blocks) | 5.71 GB/s | 3.64 GB/s | OpenSSL 3 vs 1.1 |
 | openssl sha256, 1 process | 0.90 GB/s | 0.91 GB/s | same |
 | gzip -6, 200 MB text | 15.9–18.9 s | 21.6 s | gzip 1.13 vs 1.6 |
-| GPU FMA (GFLOPS) | 375 | 376 | same peak; 26.04's GPU governor ramps up more slowly (first runs 180–300) |
+| GPU FMA (GFLOPS) | 375 | 376 | same; with GPU railgating off (as stock) the first cold run gives 330 (18.04: 210) |
 | GPU device copy (GB/s) | 35.9 | 38.5 | -7 %; EMC is 1600 MHz on both (the TX2 NX maximum); likely the memory-controller latency settings our kernel skips ("before MC init.ed" warnings) |
 | CPU<->GPU copy, pinned (GB/s) | 21.2 | 18.2 | +16 % |
 | deviceQuery | PASS (CUDA 11.4) | PASS (CUDA 10.2) | |

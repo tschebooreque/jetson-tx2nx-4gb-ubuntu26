@@ -1,0 +1,13 @@
+#!/bin/bash
+F=/var/lib/tx2nx-gpu/armed
+if [ ! -e $F ]; then echo "tx2nx-gpu: not armed (last load did not finish), skipping"; exit 0; fi
+rm -f $F; sync
+modprobe nvmap
+modprobe nvgpu
+for i in $(seq 1 50); do [ -e /dev/nvhost-power-gpu ] && break; sleep 0.1; done
+echo 1 > /dev/nvhost-power-gpu
+# As stock L4T R32 on TX2 NX: no GPU railgating (no idle saving measured, 16.12; each power-up restarted the
+# clock governor at its minimum, so short CUDA runs got 60-180 instead of 375 GFLOPS). ELPG stays on.
+echo 0 > /sys/devices/platform/17000000.gpu/railgate_enable
+echo "tx2nx-gpu: powered=$(cat /sys/devices/platform/17000000.gpu/gpu_powered_on)"
+touch $F; sync

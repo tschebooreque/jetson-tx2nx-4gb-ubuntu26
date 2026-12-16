@@ -19,7 +19,7 @@ See [docs/hardware.md](docs/hardware.md) for the full table and how each item wa
 - Boot from eMMC in about 11 s (kernel 3 s + userspace 8 s); eMMC in HS400 at 157 MHz (223 MB/s read)
 - All six CPU cores (4× Cortex-A57 + 2× Denver) with cpufreq per cluster; `nvpmodel` power modes
   (MAXN by default) and `jetson_clocks`; `jtop`
-- GPU (GP10B) with OpenGL 4.6 desktop (NVIDIA's X driver) and CUDA 11.4; railgating and ELPG on
+- GPU (GP10B) with OpenGL 4.6 desktop (NVIDIA's X driver) and CUDA 11.4; ELPG on, railgating off as in stock L4T
 - Real host1x; hardware video: NVDEC (H.264/H.265), NVENC (H.264/H.265), NVJPG, VIC (`nvvidconv`)
 - HDMI 1920×1080 with monitor sleep and wake (DPMS), HDMI audio
 - Ethernet, USB 2.0/3.0 host, USB device mode (network 192.168.55.1 + serial console, like stock L4T)
