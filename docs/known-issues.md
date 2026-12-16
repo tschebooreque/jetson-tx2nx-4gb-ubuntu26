@@ -1,0 +1,17 @@
+# Known issues
+
+- **CSI cameras do not work.** NVIDIA's R35 kernel sources carry only the VI5 capture driver
+  (Tegra194/234). The Tegra186 VI4 driver and the Tegra186 NVCSI parts would have to be ported from
+  the L4T R32.7.6 kernel.
+- **Fan speed reads 0.** The JN30D does not route the fan's tach signal to the module's tach input
+  (no edges on any free GPIO either). Fan control itself works.
+- **Hardware video user space is not packaged.** NVDEC/NVENC/NVJPG/VIC were tested with NVIDIA's
+  JetPack 4 (R32.7.6) GStreamer plugins and libraries unpacked into a scratch folder.
+- **Kernel warnings at every display enable** (boot, wake from DPMS): `program_la` "Read/Write
+  before MC init'ed". NVIDIA's memory-controller helper is not initialised with the mainline MC node;
+  the latency-allowance writes are skipped. Harmless.
+- **Ethernet:** rarely the first open fails with "Failed to reset the dma"; `tx2nx-eth0-retry.service`
+  brings the interface up again.
+- **cpu and aux thermal zones** return EINVAL.
+- **Boot takes ~1 min 20 s**, about 50 s of it in the kernel.
+- **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.

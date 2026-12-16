@@ -1,0 +1,27 @@
+From 693c702f8f7a16c97e2a49882c6cd3abe936e477 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Sun, 13 Dec 2026 20:21:19 +0100
+Subject: [PATCH 07/18] nvgpu: gp10b tx2: ELPG off (golden context save hangs
+ with it)
+
+---
+ .../drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c   | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+index 741386233..613286fd8 100644
+--- a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
++++ b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+@@ -206,7 +206,11 @@ struct gk20a_platform gp10b_tegra_platform = {
+ 	.ldiv_slowdown_factor_init = SLOWDOWN_FACTOR_FPDIV_BY16,
+ 	/* tx2nx: unrailgate re-boot of the PMU fails (LSF bootstrap queue write); keep powered */
+ 	.can_railgate_init	= false,
+-	.enable_elpg		= true,
++	/*
++	 * tx2nx: with ELPG on, FECS never finishes the golden context save on
++	 * the first channel (GR stays busy); keep ELPG off for now.
++	 */
++	.enable_elpg		= false,
+ 	.enable_elpg_ms		= false,
+ 	.can_elpg_init		= true,
+ 	.enable_blcg		= true,

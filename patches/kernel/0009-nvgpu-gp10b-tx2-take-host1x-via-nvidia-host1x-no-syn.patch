@@ -1,0 +1,36 @@
+From dd9ea12434a735208e765168635bbc2dca44db9c Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Sun, 13 Dec 2026 21:08:31 +0100
+Subject: [PATCH 09/18] nvgpu: gp10b tx2: take host1x via nvidia,host1x (no
+ syncpt shim on T186)
+
+---
+ .../gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+index 613286fd8..13775c84d 100644
+--- a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
++++ b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+@@ -63,11 +63,16 @@ static int tx2_gp10b_tegra_probe(struct device *dev)
+ 	struct gk20a *g = platform->g;
+ 
+ #ifdef CONFIG_TEGRA_GK20A_NVHOST
+-	err = nvgpu_nvhost_syncpt_init(platform->g);
+-	if (err) {
+-		if (err != -ENOSYS)
+-			return err;
+-	}
++	/*
++	 * tx2nx: T186 has no syncpoint shim (sem-syncpt-shim is T194+), so
++	 * nvgpu_nvhost_syncpt_init() cannot work here. GP10B waits and
++	 * increments syncpoints with host methods (gk20a syncpt cmdbuf), so
++	 * only the host1x device is needed, as on gm20b. Without host1x in
++	 * the DT it returns -ENOSYS and nvgpu uses semaphores.
++	 */
++	err = nvgpu_get_nvhost_dev(platform->g);
++	if (err != 0 && err != -ENOSYS)
++		return err;
+ #endif
+ 
+ 	platform->disable_bigpage = !(iommu_get_domain_for_dev(dev)) &&

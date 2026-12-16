@@ -1,0 +1,480 @@
+From 2d6a20f83c4bed66531cb4e7a87038d2b2b6024d Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Mon, 14 Dec 2026 01:18:36 +0100
+Subject: [PATCH 12/18] Nano jp5 patches 0023-0026: JetPack 4 nvmap rw, fence
+ names, Android sync requests
+
+Taken unchanged from the Jetson Nano 26.04 project (patches/jp5):
+0023 nvmap R32 rw-handle requests, 0024 nvhost R32 fence names,
+0025 sync_file unknown-request log, 0026 sync_file R32 Android sync requests.
+JetPack 4 user space on the TX2 NX hit the same Unknown NVMAP_IOC 0x40204e06.
+---
+ drivers/dma-buf/sync_file.c                   | 211 ++++++++++++++++++
+ include/linux/sync_file.h                     |  11 +
+ .../drivers/video/tegra/host/host1x/host1x.c  |  28 +++
+ .../drivers/video/tegra/host/nvhost_sync_v2.c |  35 +++
+ .../drivers/video/tegra/host/nvhost_sync_v2.h |   2 +
+ nvidia/drivers/video/tegra/nvmap/nvmap_dev.c  |   6 +
+ .../drivers/video/tegra/nvmap/nvmap_ioctl.c   |  21 +-
+ nvidia/include/uapi/linux/nvmap.h             |  18 ++
+ 8 files changed, 331 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/dma-buf/sync_file.c b/drivers/dma-buf/sync_file.c
+index f0c822952..b5bbfa693 100644
+--- a/drivers/dma-buf/sync_file.c
++++ b/drivers/dma-buf/sync_file.c
+@@ -460,6 +460,201 @@ static long sync_file_ioctl_fence_info(struct sync_file *sync_file,
+ 	return ret;
+ }
+ 
++/*
++ * Jetson Nano trial: Android's older sync interface, which JetPack 4's
++ * (L4T R32) userspace uses on fence fds and R32's 4.9 kernel served from
++ * drivers/staging/android/sync.c: requests 0 to 2 on the same '>' type, with
++ * these layouts. Mainline replaced them with SYNC_IOC_MERGE (3) and
++ * SYNC_IOC_FILE_INFO (4).
++ */
++struct sync_merge_data_r32 {
++	__s32	fd2;
++	char	name[32];
++	__s32	fence;
++};
++
++struct sync_pt_info_r32 {
++	__u32	len;
++	char	obj_name[32];
++	char	driver_name[32];
++	__s32	status;
++	__u64	timestamp_ns;
++	__u8	driver_data[0];
++};
++
++struct sync_fence_info_data_r32 {
++	__u32	len;
++	char	name[32];
++	__s32	status;
++	__u8	pt_info[0];
++};
++
++#define SYNC_IOC_WAIT_R32	_IOW(SYNC_IOC_MAGIC, 0, __s32)
++#define SYNC_IOC_MERGE_R32	_IOWR(SYNC_IOC_MAGIC, 1, struct sync_merge_data_r32)
++#define SYNC_IOC_FENCE_INFO_R32	_IOWR(SYNC_IOC_MAGIC, 2, \
++				      struct sync_fence_info_data_r32)
++
++static sync_file_r32_pt_fn sync_file_r32_pt;
++
++void sync_file_set_r32_pt_fn(sync_file_r32_pt_fn fn)
++{
++	WRITE_ONCE(sync_file_r32_pt, fn);
++}
++EXPORT_SYMBOL(sync_file_set_r32_pt_fn);
++
++/* As R32's sync_fence_wait(): milliseconds, and a negative wait has no limit. */
++static long sync_file_ioctl_wait_r32(struct sync_file *sync_file,
++				     unsigned long arg)
++{
++	__s32 value;
++	long ret;
++
++	if (copy_from_user(&value, (void __user *)arg, sizeof(value)))
++		return -EFAULT;
++
++	ret = dma_fence_wait_timeout(sync_file->fence, true,
++				     value < 0 ? MAX_SCHEDULE_TIMEOUT :
++				     msecs_to_jiffies(value));
++	if (ret < 0)
++		return ret;
++	if (ret == 0)
++		return -ETIME;
++
++	ret = dma_fence_get_status(sync_file->fence);
++	return ret < 0 ? ret : 0;
++}
++
++static long sync_file_ioctl_merge_r32(struct sync_file *sync_file,
++				      unsigned long arg)
++{
++	int fd = get_unused_fd_flags(O_CLOEXEC);
++	int err;
++	struct sync_file *fence2, *fence3;
++	struct sync_merge_data_r32 data;
++
++	if (fd < 0)
++		return fd;
++
++	if (copy_from_user(&data, (void __user *)arg, sizeof(data))) {
++		err = -EFAULT;
++		goto err_put_fd;
++	}
++
++	fence2 = sync_file_fdget(data.fd2);
++	if (!fence2) {
++		err = -ENOENT;
++		goto err_put_fd;
++	}
++
++	data.name[sizeof(data.name) - 1] = '\0';
++	fence3 = sync_file_merge(data.name, sync_file, fence2);
++	if (!fence3) {
++		err = -ENOMEM;
++		goto err_put_fence2;
++	}
++
++	data.fence = fd;
++	if (copy_to_user((void __user *)arg, &data, sizeof(data))) {
++		err = -EFAULT;
++		goto err_put_fence3;
++	}
++
++	fd_install(fd, fence3->file);
++	fput(fence2->file);
++	return 0;
++
++err_put_fence3:
++	fput(fence3->file);
++
++err_put_fence2:
++	fput(fence2->file);
++
++err_put_fd:
++	put_unused_fd(fd);
++	return err;
++}
++
++/* As R32's sync_fill_pt_info(), with the driver data from the fence's driver. */
++static int sync_fill_pt_info_r32(struct dma_fence *fence, void *data, int size)
++{
++	struct sync_pt_info_r32 *info = data;
++	const char *driver_name = fence->ops->get_driver_name(fence);
++	sync_file_r32_pt_fn fill = READ_ONCE(sync_file_r32_pt);
++	int ret;
++
++	if (size < (int)sizeof(*info))
++		return -ENOMEM;
++
++	info->len = sizeof(*info);
++	if (fill) {
++		ret = fill(fence, &driver_name, info->driver_data,
++			   size - (int)sizeof(*info));
++		if (ret < 0)
++			return ret;
++		info->len += ret;
++	}
++
++	strlcpy(info->obj_name, fence->ops->get_timeline_name(fence),
++		sizeof(info->obj_name));
++	strlcpy(info->driver_name, driver_name, sizeof(info->driver_name));
++	info->status = dma_fence_get_status(fence);
++	while (test_bit(DMA_FENCE_FLAG_SIGNALED_BIT, &fence->flags) &&
++	       !test_bit(DMA_FENCE_FLAG_TIMESTAMP_BIT, &fence->flags))
++		cpu_relax();
++	info->timestamp_ns =
++		test_bit(DMA_FENCE_FLAG_TIMESTAMP_BIT, &fence->flags) ?
++		ktime_to_ns(fence->timestamp) : 0;
++
++	return info->len;
++}
++
++/* As R32's sync_fence_ioctl_fence_info(). */
++static long sync_file_ioctl_fence_info_r32(struct sync_file *sync_file,
++					   unsigned long arg)
++{
++	struct sync_fence_info_data_r32 *data;
++	struct dma_fence **fences;
++	__u32 size, len;
++	int num_fences, ret = 0, i;
++
++	BUILD_BUG_ON(sizeof(struct sync_merge_data_r32) != 40);
++	BUILD_BUG_ON(sizeof(struct sync_pt_info_r32) != 80);
++	BUILD_BUG_ON(sizeof(struct sync_fence_info_data_r32) != 40);
++
++	if (copy_from_user(&size, (void __user *)arg, sizeof(size)))
++		return -EFAULT;
++
++	if (size < sizeof(*data))
++		return -EINVAL;
++
++	if (size > 4096)
++		size = 4096;
++
++	data = kzalloc(size, GFP_KERNEL);
++	if (!data)
++		return -ENOMEM;
++
++	sync_file_get_name(sync_file, data->name, sizeof(data->name));
++	data->status = dma_fence_get_status(sync_file->fence);
++	len = sizeof(*data);
++
++	fences = get_fences(sync_file, &num_fences);
++	for (i = 0; i < num_fences; i++) {
++		ret = sync_fill_pt_info_r32(fences[i], (u8 *)data + len,
++					    size - len);
++		if (ret < 0)
++			goto out;
++		len += ret;
++	}
++
++	data->len = len;
++	ret = copy_to_user((void __user *)arg, data, len) ? -EFAULT : 0;
++
++out:
++	kfree(data);
++	return ret;
++}
++
+ static long sync_file_ioctl(struct file *file, unsigned int cmd,
+ 			    unsigned long arg)
+ {
+@@ -472,7 +667,23 @@ static long sync_file_ioctl(struct file *file, unsigned int cmd,
+ 	case SYNC_IOC_FILE_INFO:
+ 		return sync_file_ioctl_fence_info(sync_file, arg);
+ 
++	case SYNC_IOC_WAIT_R32:
++		return sync_file_ioctl_wait_r32(sync_file, arg);
++
++	case SYNC_IOC_MERGE_R32:
++		return sync_file_ioctl_merge_r32(sync_file, arg);
++
++	case SYNC_IOC_FENCE_INFO_R32:
++		return sync_file_ioctl_fence_info_r32(sync_file, arg);
++
+ 	default:
++		/*
++		 * Jetson Nano trial: JetPack 4's userspace was built for
++		 * Android's older sync interface (ioctls 0 to 2 on the same
++		 * '>' type); show any request this one lacks.
++		 */
++		pr_warn_ratelimited("sync_file: unknown ioctl 0x%x from %s\n",
++				    cmd, current->comm);
+ 		return -ENOTTY;
+ 	}
+ }
+diff --git a/include/linux/sync_file.h b/include/linux/sync_file.h
+index 790ca0212..869a5bc01 100644
+--- a/include/linux/sync_file.h
++++ b/include/linux/sync_file.h
+@@ -59,4 +59,15 @@ struct sync_file *sync_file_create(struct dma_fence *fence);
+ struct dma_fence *sync_file_get_fence(int fd);
+ char *sync_file_get_name(struct sync_file *sync_file, char *buf, int len);
+ 
++/*
++ * Jetson Nano trial: a fence driver's part of the fence info that JetPack 4's
++ * (L4T R32) userspace reads through Android's older sync interface. Called for
++ * each fence; for its own fences the driver writes its driver data, may give
++ * its R32 driver name, and returns the number of bytes written.
++ */
++typedef int (*sync_file_r32_pt_fn)(struct dma_fence *fence,
++				   const char **driver_name,
++				   void *data, int size);
++void sync_file_set_r32_pt_fn(sync_file_r32_pt_fn fn);
++
+ #endif /* _LINUX_SYNC_H */
+diff --git a/nvidia/drivers/video/tegra/host/host1x/host1x.c b/nvidia/drivers/video/tegra/host/host1x/host1x.c
+index 244ad7f2d..05c636043 100644
+--- a/nvidia/drivers/video/tegra/host/host1x/host1x.c
++++ b/nvidia/drivers/video/tegra/host/host1x/host1x.c
+@@ -59,6 +59,9 @@
+ #ifdef CONFIG_TEGRA_GRHOST_SYNC
+ #include "nvhost_sync.h"
+ #endif
++#if IS_ENABLED(CONFIG_TEGRA_GRHOST_SYNC) && !IS_ENABLED(CONFIG_SYNC)
++#include "../nvhost_sync_v2.h"
++#endif
+ 
+ #include "nvhost_scale.h"
+ #include "chip_support.h"
+@@ -319,6 +322,23 @@ static int nvhost_ioctl_ctrl_sync_fence_set_name(
+ 
+ 	err = nvhost_sync_fence_set_name(args->fence_fd, name);
+ 	return err;
++#elif IS_ENABLED(CONFIG_TEGRA_GRHOST_SYNC)
++	/*
++	 * JetPack 4's (R32) video converter names the fences it creates; on
++	 * the Nano this request failed just before the converter stopped.
++	 * The sync_file fences used without CONFIG_SYNC keep no name of
++	 * their own, and the name only labelled the fence in sync debug
++	 * output, so check that the fd holds a syncpoint fence, as R32's
++	 * nvhost_sync_fdget() did, and leave the name out.
++	 */
++	struct nvhost_fence *fence = nvhost_fence_get(args->fence_fd);
++
++	if (!fence) {
++		nvhost_err(&ctx->dev->dev->dev, "failed to get fence");
++		return -EINVAL;
++	}
++	nvhost_fence_put(fence);
++	return 0;
+ #else
+ 	nvhost_err(&ctx->dev->dev->dev, "operation not supported");
+ 	return -EINVAL;
+@@ -1400,6 +1420,14 @@ static int nvhost_probe(struct platform_device *dev)
+ 	list_add_tail(&host->list, &nvhost_masters);
+ 	mutex_unlock(&nvhost_masters_lock);
+ 
++#if IS_ENABLED(CONFIG_TEGRA_GRHOST_SYNC) && !IS_ENABLED(CONFIG_SYNC)
++	/*
++	 * Jetson Nano trial: JetPack 4's userspace reads syncpoint fence
++	 * points through Android's older sync interface (patch 0026).
++	 */
++	nvhost_dma_fence_register_r32();
++#endif
++
+ 	dev_info(&dev->dev, "initialized\n");
+ 	return 0;
+ 
+diff --git a/nvidia/drivers/video/tegra/host/nvhost_sync_v2.c b/nvidia/drivers/video/tegra/host/nvhost_sync_v2.c
+index 38cf1bf90..c37149b00 100644
+--- a/nvidia/drivers/video/tegra/host/nvhost_sync_v2.c
++++ b/nvidia/drivers/video/tegra/host/nvhost_sync_v2.c
+@@ -158,6 +158,41 @@ int nvhost_dma_fence_unpack(struct dma_fence *fence, u32 *id, u32 *threshold)
+ }
+ EXPORT_SYMBOL(nvhost_dma_fence_unpack);
+ 
++/*
++ * Jetson Nano trial: R32's nvhost described each fence point to Android's
++ * sync interface as the timeline driver "nvhost_sync", with its syncpoint id
++ * and threshold as driver data (nvhost_sync_fill_driver_data()). JetPack 4's
++ * userspace reads them back through the older SYNC_IOC_FENCE_INFO request,
++ * which sync_file serves for it (patch 0026).
++ */
++static int nvhost_dma_fence_r32_pt(struct dma_fence *fence,
++				   const char **driver_name,
++				   void *data, int size)
++{
++	struct nvhost_dma_fence *f = to_nvhost_dma_fence(fence);
++	struct nvhost_ctrl_sync_fence_info info;
++
++	if (!f)
++		return 0;
++
++	if (size < (int)sizeof(info)) {
++		pr_err("%s: size %d too small\n", __func__, size);
++		return -ENOMEM;
++	}
++
++	info.id = f->id;
++	info.thresh = f->threshold;
++	memcpy(data, &info, sizeof(info));
++	*driver_name = "nvhost_sync";
++
++	return sizeof(info);
++}
++
++void nvhost_dma_fence_register_r32(void)
++{
++	sync_file_set_r32_pt_fn(nvhost_dma_fence_r32_pt);
++}
++
+ static struct dma_fence *nvhost_dma_fence_create_single(
+ 			struct nvhost_syncpt *syncpt, u32 id, u32 threshold)
+ {
+diff --git a/nvidia/drivers/video/tegra/host/nvhost_sync_v2.h b/nvidia/drivers/video/tegra/host/nvhost_sync_v2.h
+index e07524ba2..cf6915609 100644
+--- a/nvidia/drivers/video/tegra/host/nvhost_sync_v2.h
++++ b/nvidia/drivers/video/tegra/host/nvhost_sync_v2.h
+@@ -23,4 +23,6 @@ struct dma_fence *nvhost_dma_fence_create(
+ 	struct nvhost_syncpt *syncpt, struct nvhost_ctrl_sync_fence_info *pts,
+ 	int num_pts);
+ 
++void nvhost_dma_fence_register_r32(void);
++
+ #endif /* __NVHOST_SYNC_V2_H */
+diff --git a/nvidia/drivers/video/tegra/nvmap/nvmap_dev.c b/nvidia/drivers/video/tegra/nvmap/nvmap_dev.c
+index 3f97d8598..14528d275 100644
+--- a/nvidia/drivers/video/tegra/nvmap/nvmap_dev.c
++++ b/nvidia/drivers/video/tegra/nvmap/nvmap_dev.c
+@@ -436,6 +436,12 @@ static long nvmap_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+ 			sizeof(struct nvmap_rw_handle));
+ 		break;
+ 
++	case NVMAP_IOC_WRITE_R32:
++	case NVMAP_IOC_READ_R32:
++		err = nvmap_ioctl_rw_handle(filp, cmd == NVMAP_IOC_READ_R32,
++			uarg, sizeof(struct nvmap_rw_handle_r32));
++		break;
++
+ #ifdef CONFIG_COMPAT
+ 	case NVMAP_IOC_CACHE_32:
+ 		err = nvmap_ioctl_cache_maint(filp, uarg,
+diff --git a/nvidia/drivers/video/tegra/nvmap/nvmap_ioctl.c b/nvidia/drivers/video/tegra/nvmap/nvmap_ioctl.c
+index 7a5c75903..7900984a7 100644
+--- a/nvidia/drivers/video/tegra/nvmap/nvmap_ioctl.c
++++ b/nvidia/drivers/video/tegra/nvmap/nvmap_ioctl.c
+@@ -461,6 +461,8 @@ int nvmap_ioctl_rw_handle(struct file *filp, int is_read, void __user *arg,
+ 	struct nvmap_client *client = filp->private_data;
+ 	struct nvmap_rw_handle __user *uarg = arg;
+ 	struct nvmap_rw_handle op;
++	struct nvmap_rw_handle_r32 __user *uarg_r32 = arg;
++	struct nvmap_rw_handle_r32 op_r32;
+ #ifdef CONFIG_COMPAT
+ 	struct nvmap_rw_handle_32 __user *uarg32 = arg;
+ 	struct nvmap_rw_handle_32 op32;
+@@ -472,6 +474,10 @@ int nvmap_ioctl_rw_handle(struct file *filp, int is_read, void __user *arg,
+ 	unsigned long count;
+ 	int handle;
+ 
++	/* The three layouts are told apart by size: 28, 32 and 56 bytes. */
++	BUILD_BUG_ON(sizeof(op_r32) != 32);
++	BUILD_BUG_ON(sizeof(op_r32) == sizeof(op));
++
+ #ifdef CONFIG_COMPAT
+ 	if (op_size == sizeof(op32)) {
+ 		if (copy_from_user(&op32, arg, sizeof(op32)))
+@@ -485,7 +491,17 @@ int nvmap_ioctl_rw_handle(struct file *filp, int is_read, void __user *arg,
+ 		count = op32.count;
+ 	} else
+ #endif
+-	{
++	if (op_size == sizeof(op_r32)) {
++		if (copy_from_user(&op_r32, arg, sizeof(op_r32)))
++			return -EFAULT;
++		addr = op_r32.addr;
++		handle = op_r32.handle;
++		offset = op_r32.offset;
++		elem_size = op_r32.elem_size;
++		hmem_stride = op_r32.hmem_stride;
++		user_stride = op_r32.user_stride;
++		count = op_r32.count;
++	} else {
+ 		if (copy_from_user(&op, arg, sizeof(op)))
+ 			return -EFAULT;
+ 		addr = op.addr;
+@@ -544,6 +560,9 @@ int nvmap_ioctl_rw_handle(struct file *filp, int is_read, void __user *arg,
+ 		__put_user(copied, &uarg32->count);
+ 	else
+ #endif
++	if (op_size == sizeof(op_r32))
++		__put_user(copied, &uarg_r32->count);
++	else
+ 		__put_user(copied, &uarg->count);
+ 
+ 	nvmap_handle_put(h);
+diff --git a/nvidia/include/uapi/linux/nvmap.h b/nvidia/include/uapi/linux/nvmap.h
+index e2c6c9857..38c8eb264 100644
+--- a/nvidia/include/uapi/linux/nvmap.h
++++ b/nvidia/include/uapi/linux/nvmap.h
+@@ -285,6 +285,24 @@ struct nvmap_duplicate_handle {
+ #define NVMAP_IOC_WRITE_32   _IOW(NVMAP_IOC_MAGIC, 6, struct nvmap_rw_handle_32)
+ #define NVMAP_IOC_READ_32    _IOW(NVMAP_IOC_MAGIC, 7, struct nvmap_rw_handle_32)
+ #endif /* CONFIG_COMPAT */
++
++/*
++ * R32's 64-bit NVMAP_IOC_WRITE and NVMAP_IOC_READ, with 32-bit offset,
++ * sizes and count, which JetPack 4's userspace still issues (0x40204e06 and
++ * 0x40204e07). R35 kept only R32's NVMAP_IOC_WRITE_64 and _READ_64 layout,
++ * under the plain names.
++ */
++struct nvmap_rw_handle_r32 {
++	__u64 addr;		/* user pointer */
++	__u32 handle;		/* nvmap handle */
++	__u32 offset;		/* offset into hmem */
++	__u32 elem_size;	/* individual atom size */
++	__u32 hmem_stride;	/* delta in bytes between atoms in hmem */
++	__u32 user_stride;	/* delta in bytes between atoms in user */
++	__u32 count;		/* number of atoms to copy */
++};
++#define NVMAP_IOC_WRITE_R32  _IOW(NVMAP_IOC_MAGIC, 6, struct nvmap_rw_handle_r32)
++#define NVMAP_IOC_READ_R32   _IOW(NVMAP_IOC_MAGIC, 7, struct nvmap_rw_handle_r32)
+ #endif /* __KERNEL__ */
+ 
+ #define NVMAP_IOC_PARAM _IOWR(NVMAP_IOC_MAGIC, 8, struct nvmap_handle_param)

@@ -1,0 +1,39 @@
+From 6b8e068cfb99f7d7af86439c93a64d11a62ab717 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Mon, 14 Dec 2026 13:52:13 +0100
+Subject: [PATCH 15/18] nvhost: T186 stream IDs: use the only fwspec ID for any
+ VM id
+
+R35 host1x code asks nvhost_vm_get_hwid() for the stream ID of VM 1
+(default nvidia,vmid). T186 device trees give each host1x device one
+ID, so the lookup failed and the channel and engine stream IDs fell back
+to the SMMU bypass ID 0x7f: host1x fetched gathers and the engines read
+buffers from untranslated addresses, and every job timed out.
+
+Tested on TX2 NX (RCM kernel #8): H.264/H.265 decode via JetPack 4
+nvv4l2decoder, 300/300 frames, 720p luma bit-identical to libav.
+---
+ nvidia/drivers/video/tegra/host/nvhost_vm.h | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/nvidia/drivers/video/tegra/host/nvhost_vm.h b/nvidia/drivers/video/tegra/host/nvhost_vm.h
+index a2882dc19..89d4e86dc 100644
+--- a/nvidia/drivers/video/tegra/host/nvhost_vm.h
++++ b/nvidia/drivers/video/tegra/host/nvhost_vm.h
+@@ -122,6 +122,16 @@ static inline int nvhost_vm_get_hwid(struct platform_device *pdev,
+ 	if (!fwspec)
+ 		return -EINVAL;
+ 
++	/*
++	 * T186 (R32 device trees) gives each host1x device one stream ID,
++	 * while the R35 host1x code asks for the one of VM 1 (the default
++	 * nvidia,vmid). Without this the channel and engine stream IDs
++	 * fall back to the SMMU bypass ID 0x7f and every job reads
++	 * untranslated addresses.
++	 */
++	if (id >= fwspec->num_ids && fwspec->num_ids == 1)
++		id = 0;
++
+ 	if (id >= fwspec->num_ids)
+ 		return -EINVAL;
+ 

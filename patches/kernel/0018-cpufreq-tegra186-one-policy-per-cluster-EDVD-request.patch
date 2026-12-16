@@ -1,0 +1,179 @@
+From 158c21cb49e91b0c298b287af0d76e4df4a6359a Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Tue, 15 Dec 2026 21:30:58 +0100
+Subject: [PATCH 18/18] cpufreq: tegra186: one policy per cluster, EDVD request
+ on every core, get() from a core that has a request
+
+The driver made one policy per CPU and read the EDVD register of that core only. A core's EDVD
+request reads 0 until it is written, so ->get() failed for both Denver cores and A57 CPU3 and they had
+no cpufreq. Now each cluster (A57: 0,3,4,5; Denver: 1,2) has one policy, a request is written to all
+cores of the cluster, ->get() uses the first core with a request, and a cluster without any request at
+probe gets the top table entry.
+---
+ drivers/cpufreq/tegra186-cpufreq.c | 115 +++++++++++++++++++----------
+ 1 file changed, 75 insertions(+), 40 deletions(-)
+
+diff --git a/drivers/cpufreq/tegra186-cpufreq.c b/drivers/cpufreq/tegra186-cpufreq.c
+index 054748ff0..e28c06a86 100644
+--- a/drivers/cpufreq/tegra186-cpufreq.c
++++ b/drivers/cpufreq/tegra186-cpufreq.c
+@@ -67,6 +67,45 @@ static struct cpu_emc_mapping dflt_t186_cpu_emc_mapping[] = {
+ 
+ static struct cpu_emc_mapping *cpu_emc_mapping_dt;
+ 
++static u32 tegra186_cluster_edvd(struct tegra186_cpufreq_data *data,
++				 struct tegra186_cpufreq_cluster *cluster, int first)
++{
++	const struct tegra186_cpufreq_cluster_info *info = cluster->info;
++	int core;
++	u32 val;
++
++	/* A core's EDVD request reads 0 until it is written: use the first core that has one. */
++	if (first >= 0) {
++		val = readl(data->regs + info->offset + EDVD_CORE_VOLT_FREQ(first));
++		if (val & EDVD_CORE_VOLT_FREQ_F_MASK)
++			return val;
++	}
++	for (core = 0; core < ARRAY_SIZE(info->cpus); core++) {
++		if (info->cpus[core] == NO_CPU)
++			continue;
++		val = readl(data->regs + info->offset + EDVD_CORE_VOLT_FREQ(core));
++		if (val & EDVD_CORE_VOLT_FREQ_F_MASK)
++			return val;
++	}
++	return 0;
++}
++
++static void tegra186_cluster_write_edvd(struct tegra186_cpufreq_data *data,
++					struct tegra186_cpufreq_cluster *cluster, u32 val)
++{
++	const struct tegra186_cpufreq_cluster_info *info = cluster->info;
++	int core;
++
++	for (core = 0; core < ARRAY_SIZE(info->cpus); core++)
++		if (info->cpus[core] != NO_CPU)
++			writel(val, data->regs + info->offset + EDVD_CORE_VOLT_FREQ(core));
++}
++
++/*
++ * One policy per cluster (A57: CPUs 0,3,4,5; Denver: CPUs 1,2), as the clusters run at one
++ * frequency and as nvpmodel expects (it writes cpu0 and cpu1 only). Each core of the cluster
++ * gets the same EDVD request.
++ */
+ static int tegra186_cpufreq_init(struct cpufreq_policy *policy)
+ {
+ 	struct tegra186_cpufreq_data *data = cpufreq_get_driver_data();
+@@ -76,7 +115,7 @@ static int tegra186_cpufreq_init(struct cpufreq_policy *policy)
+ 		struct tegra186_cpufreq_cluster *cluster = &data->clusters[i];
+ 		const struct tegra186_cpufreq_cluster_info *info =
+ 			cluster->info;
+-		int core;
++		int core, k;
+ 
+ 		for (core = 0; core < ARRAY_SIZE(info->cpus); core++) {
+ 			if (info->cpus[core] == policy->cpu)
+@@ -85,9 +124,27 @@ static int tegra186_cpufreq_init(struct cpufreq_policy *policy)
+ 		if (core == ARRAY_SIZE(info->cpus))
+ 			continue;
+ 
+-		policy->driver_data =
+-			data->regs + info->offset + EDVD_CORE_VOLT_FREQ(core);
++		if (!cluster->table)
++			return -ENODEV;
++
++		policy->driver_data = cluster;
+ 		policy->freq_table = cluster->table;
++		for (k = 0; k < ARRAY_SIZE(info->cpus); k++)
++			if (info->cpus[k] != NO_CPU)
++				cpumask_set_cpu(info->cpus[k], policy->cpus);
++
++		/* No core of the cluster has a request yet (Denver at boot): ask for the top entry. */
++		if (!tegra186_cluster_edvd(data, cluster, -1)) {
++			struct cpufreq_frequency_table *pos, *top = NULL;
++
++			cpufreq_for_each_valid_entry(pos, cluster->table)
++				top = pos;
++			if (!top)
++				return -ENODEV;
++			tegra186_cluster_write_edvd(data, cluster, top->driver_data);
++			pr_info("cpufreq: cluster %u had no frequency request, set %u kHz\n",
++				i, top->frequency);
++		}
+ 
+ 		if (!cluster->bwmgr) {
+ 			cluster->bwmgr = tegra_bwmgr_register(i);
+@@ -129,26 +186,11 @@ static int tegra186_cpufreq_set_target(struct cpufreq_policy *policy,
+ {
+ 	struct cpufreq_frequency_table *tbl = policy->freq_table + index;
+ 	struct tegra186_cpufreq_data *data = cpufreq_get_driver_data();
+-	void __iomem *edvd_reg = policy->driver_data;
+-	u32 edvd_val = tbl->driver_data;
+-	int i;
+-
+-	writel(edvd_val, edvd_reg);
+-
+-	for (i = 0; i < data->num_clusters; i++) {
+-		struct tegra186_cpufreq_cluster *cluster = &data->clusters[i];
+-		int core;
++	struct tegra186_cpufreq_cluster *cluster = policy->driver_data;
+ 
+-		for (core = 0; core < ARRAY_SIZE(cluster->info->cpus); core++) {
+-			if (cluster->info->cpus[core] != policy->cpu)
+-				continue;
+-			if (!cluster->bwmgr)
+-				continue;
+-
+-			tegra186_set_cpufreq_to_emcfreq(i, tbl->frequency);
+-			return 0;
+-		}
+-	}
++	tegra186_cluster_write_edvd(data, cluster, tbl->driver_data);
++	if (cluster->bwmgr)
++		tegra186_set_cpufreq_to_emcfreq(cluster - data->clusters, tbl->frequency);
+ 
+ 	return 0;
+ }
+@@ -156,32 +198,25 @@ static int tegra186_cpufreq_set_target(struct cpufreq_policy *policy,
+ static unsigned int tegra186_cpufreq_get(unsigned int cpu)
+ {
+ 	struct tegra186_cpufreq_data *data = cpufreq_get_driver_data();
++	struct tegra186_cpufreq_cluster *cluster;
+ 	struct cpufreq_policy *policy;
+-	void __iomem *edvd_reg;
+-	unsigned int i, freq = 0;
++	unsigned int freq = 0;
++	int core;
+ 	u32 ndiv;
+ 
+ 	policy = cpufreq_cpu_get(cpu);
+ 	if (!policy)
+ 		return 0;
+ 
+-	edvd_reg = policy->driver_data;
+-	ndiv = readl(edvd_reg) & EDVD_CORE_VOLT_FREQ_F_MASK;
+-
+-	for (i = 0; i < data->num_clusters; i++) {
+-		struct tegra186_cpufreq_cluster *cluster = &data->clusters[i];
+-		int core;
+-
+-		for (core = 0; core < ARRAY_SIZE(cluster->info->cpus); core++) {
+-			if (cluster->info->cpus[core] != policy->cpu)
+-				continue;
+-
+-			freq = (cluster->ref_clk_khz * ndiv) / cluster->div;
+-			goto out;
+-		}
+-	}
++	cluster = policy->driver_data;
++	for (core = 0; core < ARRAY_SIZE(cluster->info->cpus); core++)
++		if (cluster->info->cpus[core] == (int)cpu)
++			break;
++	ndiv = tegra186_cluster_edvd(data, cluster,
++				     core < ARRAY_SIZE(cluster->info->cpus) ? core : -1) &
++	       EDVD_CORE_VOLT_FREQ_F_MASK;
++	freq = (cluster->ref_clk_khz * ndiv) / cluster->div;
+ 
+-out:
+ 	cpufreq_cpu_put(policy);
+ 
+ 	return freq;

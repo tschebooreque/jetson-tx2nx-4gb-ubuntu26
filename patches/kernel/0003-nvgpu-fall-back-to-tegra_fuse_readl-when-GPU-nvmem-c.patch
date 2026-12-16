@@ -1,0 +1,72 @@
+From 4ba5f2632660586873a9cfb69779da0bba884e50 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Sun, 13 Dec 2026 20:06:30 +0100
+Subject: [PATCH 03/18] nvgpu: fall back to tegra_fuse_readl when GPU nvmem
+ cells are missing (T186)
+
+---
+ .../nvgpu/drivers/gpu/nvgpu/os/linux/fuse.c   | 26 ++++++++++++++-----
+ 1 file changed, 20 insertions(+), 6 deletions(-)
+
+diff --git a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/fuse.c b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/fuse.c
+index bf9e93020..73d8f1b1d 100644
+--- a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/fuse.c
++++ b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/fuse.c
+@@ -28,7 +28,13 @@ int nvgpu_tegra_get_gpu_speedo_id(struct gk20a *g, int *id)
+ int nvgpu_tegra_fuse_read_reserved_calib(struct gk20a *g, u32 *val)
+ {
+ #ifdef CONFIG_NVGPU_NVMEM_FUSE
+-	return nvgpu_tegra_nvmem_read_reserved_calib(g, val);
++	/*
++	 * tx2nx: Tegra186 has no nvmem cell lookup for the GPU, so fall back
++	 * to a direct fuse read when the cell is missing.
++	 */
++	if (nvgpu_tegra_nvmem_read_reserved_calib(g, val) == 0)
++		return 0;
++	return tegra_fuse_readl(FUSE_RESERVED_CALIB0_0, val);
+ #else
+ 	return tegra_fuse_readl(FUSE_RESERVED_CALIB0_0, val);
+ #endif
+@@ -37,7 +43,13 @@ int nvgpu_tegra_fuse_read_reserved_calib(struct gk20a *g, u32 *val)
+ int nvgpu_tegra_fuse_read_gcplex_config_fuse(struct gk20a *g, u32 *val)
+ {
+ #ifdef CONFIG_NVGPU_NVMEM_FUSE
+-	return nvgpu_tegra_nvmem_read_gcplex_config_fuse(g, val);
++	/*
++	 * tx2nx: Tegra186 has no nvmem cell lookup for the GPU, so fall back
++	 * to a direct fuse read when the cell is missing.
++	 */
++	if (nvgpu_tegra_nvmem_read_gcplex_config_fuse(g, val) == 0)
++		return 0;
++	return tegra_fuse_readl(FUSE_GCPLEX_CONFIG_FUSE_0, val);
+ #else
+ 	return tegra_fuse_readl(FUSE_GCPLEX_CONFIG_FUSE_0, val);
+ #endif
+@@ -55,13 +67,16 @@ int nvgpu_tegra_fuse_read_opt_emc_disable(struct gk20a *g, u32 *val)
+ 
+ int nvgpu_tegra_fuse_read_per_device_identifier(struct gk20a *g, u64 *pdi)
+ {
+-#ifdef CONFIG_NVGPU_NVMEM_FUSE
+-	return nvgpu_tegra_nvmem_read_per_device_identifier(g, pdi);
+-#else
+ 	u32 lo = 0U;
+ 	u32 hi = 0U;
+ 	int err;
+ 
++#ifdef CONFIG_NVGPU_NVMEM_FUSE
++	/* tx2nx: Tegra186 has no GPU nvmem cells; fall back to direct reads. */
++	if (nvgpu_tegra_nvmem_read_per_device_identifier(g, pdi) == 0)
++		return 0;
++#endif
++
+ 	err = tegra_fuse_readl(FUSE_PDI0, &lo);
+ 	if (err)
+ 		return err;
+@@ -73,7 +88,6 @@ int nvgpu_tegra_fuse_read_per_device_identifier(struct gk20a *g, u64 *pdi)
+ 	*pdi = ((u64)lo) | (((u64)hi) << 32);
+ 
+ 	return 0;
+-#endif
+ }
+ 
+ #ifdef CONFIG_NVGPU_TEGRA_FUSE

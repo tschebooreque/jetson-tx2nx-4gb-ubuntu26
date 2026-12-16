@@ -1,0 +1,124 @@
+From 97c1244568c1956e569d5f05c6ae2d6ef20a44b4 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Mon, 14 Dec 2026 17:12:12 +0100
+Subject: [PATCH 16/18] PCI: tegra: T186: clear AFI sideband messages (R32
+ handle_sb_intr)
+
+AFI_SM_INTR_ENABLE turns every received sideband message into an AFI
+legacy interrupt on the shared intr line. The driver returned IRQ_NONE
+for those and never cleared PME or other latched messages, so the line
+stayed asserted: irq storm, soft lockups, "nobody cared" and the NVMe
+MSI line starved (TX2 NX, JN30D, Transcend 110Q).
+
+Port R32.7.6 handle_sb_intr: clear PME through RP_RSR, write back other
+non-INTx messages, leave INTx to the device handlers.
+
+Tested: RCM kernel #9, NVMe on MSI (4 queues), PCIe intr line 3
+interrupts after 10 min, 4 GiB read at 709 MB/s.
+---
+ drivers/pci/controller/pci-tegra.c | 84 ++++++++++++++++++++++++++++--
+ 1 file changed, 81 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/pci/controller/pci-tegra.c b/drivers/pci/controller/pci-tegra.c
+index f5f8b9e4d..bbadceb48 100644
+--- a/drivers/pci/controller/pci-tegra.c
++++ b/drivers/pci/controller/pci-tegra.c
+@@ -1179,6 +1179,79 @@ static int tegra_pcie_map_irq(const struct pci_dev *pdev, u8 slot, u8 pin)
+ 	return irq;
+ }
+ 
++/*
++ * tx2nx: sideband messages (R32.7.6 handle_sb_intr). AFI_SM_INTR_ENABLE turns
++ * every received message into an AFI "legacy" interrupt. INTx messages belong
++ * to the device handlers sharing the line; PME and other messages stay latched
++ * until cleared here, and without this the line never drops (irq storm, then
++ * "nobody cared", on TX2 NX with an NVMe drive).
++ */
++#define AFI_MSG_0		0x190
++#define AFI_MSG_PM_PME_MASK	0x00100010
++#define AFI_MSG_INTX_MASK	0x1f001f00
++#define AFI_MSG_PM_PME0		(1 << 4)
++#define AFI_MSG_PM_PME1		(1 << 20)
++#define AFI_MSG_1_0		0x194
++#define AFI_MSG_1_PM_PME_MASK	0x00000010
++#define AFI_MSG_1_INTX_MASK	0x00001f00
++#define AFI_MSG_1_PM_PME	(1 << 4)
++#define RP_RSR			0xa0
++#define RP_RSR_PMESTAT		(1 << 16)
++
++static void tegra_pcie_clear_pme(struct tegra_pcie *pcie, unsigned int index)
++{
++	struct tegra_pcie_port *port;
++	u32 value;
++
++	list_for_each_entry(port, &pcie->ports, list) {
++		if (port->index != index)
++			continue;
++		value = readl(port->base + RP_RSR);
++		writel(value | RP_RSR_PMESTAT, port->base + RP_RSR);
++	}
++}
++
++/* Returns true when a message other than INTx was found and cleared. */
++static bool tegra_pcie_handle_sb_intr(struct tegra_pcie *pcie)
++{
++	bool handled = false;
++	u32 mesg;
++
++	mesg = afi_readl(pcie, AFI_MSG_0);
++	if (mesg & AFI_MSG_INTX_MASK) {
++		/* the device handlers on this line serve INTx */
++	} else if (mesg & AFI_MSG_PM_PME_MASK) {
++		if (mesg & AFI_MSG_PM_PME0)
++			tegra_pcie_clear_pme(pcie, 0);
++		if (mesg & AFI_MSG_PM_PME1)
++			tegra_pcie_clear_pme(pcie, 1);
++		handled = true;
++	} else if (mesg) {
++		afi_writel(pcie, mesg, AFI_MSG_0);
++		handled = true;
++	}
++	if (mesg)
++		dev_info_ratelimited(pcie->dev, "sideband AFI_MSG_0 %08x\n", mesg);
++
++	if (pcie->soc->num_ports <= 2)
++		return handled;
++
++	mesg = afi_readl(pcie, AFI_MSG_1_0);
++	if (mesg & AFI_MSG_1_INTX_MASK) {
++		/* INTx: device handlers */
++	} else if (mesg & AFI_MSG_1_PM_PME_MASK) {
++		tegra_pcie_clear_pme(pcie, 2);
++		handled = true;
++	} else if (mesg) {
++		afi_writel(pcie, mesg, AFI_MSG_1_0);
++		handled = true;
++	}
++	if (mesg)
++		dev_info_ratelimited(pcie->dev, "sideband AFI_MSG_1_0 %08x\n", mesg);
++
++	return handled;
++}
++
+ static irqreturn_t tegra_pcie_isr(int irq, void *arg)
+ {
+ 	const char *err_msg[] = {
+@@ -1204,10 +1277,15 @@ static irqreturn_t tegra_pcie_isr(int irq, void *arg)
+ 
+ 	code = afi_readl(pcie, AFI_INTR_CODE) & AFI_INTR_CODE_MASK;
+ 	signature = afi_readl(pcie, AFI_INTR_SIGNATURE);
+-	afi_writel(pcie, 0, AFI_INTR_CODE);
++	if (code == AFI_INTR_LEGACY) {
++		bool handled = tegra_pcie_handle_sb_intr(pcie);
+ 
+-	if (code == AFI_INTR_LEGACY)
+-		return IRQ_NONE;
++		afi_writel(pcie, 0, AFI_INTR_CODE);
++		afi_readl(pcie, AFI_INTR_CODE); /* read pushes write */
++		return handled ? IRQ_HANDLED : IRQ_NONE;
++	}
++
++	afi_writel(pcie, 0, AFI_INTR_CODE);
+ 
+ 	if (code >= ARRAY_SIZE(err_msg))
+ 		code = 0;

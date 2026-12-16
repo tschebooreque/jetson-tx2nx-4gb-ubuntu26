@@ -1,0 +1,1219 @@
+From 7bbfaa82dc91e77352b7ade42f17ccc0017ddfba Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Sun, 13 Dec 2026 19:00:24 +0100
+Subject: [PATCH 01/18] tx2nx: kernel state of trials 0001-0013 (gpio defer
+ fix, xhci debug, p3636 DTS)
+
+---
+ arch/arm64/boot/dts/nvidia/Makefile           |   1 +
+ .../nvidia/tegra186-p3509-0000+p3636-0001.dts | 746 ++++++++++++++++++
+ drivers/gpio/gpio-tegra186.c                  |   6 +
+ drivers/usb/host/xhci-tegra.c                 | 106 +--
+ 4 files changed, 806 insertions(+), 53 deletions(-)
+ create mode 100644 arch/arm64/boot/dts/nvidia/tegra186-p3509-0000+p3636-0001.dts
+
+diff --git a/arch/arm64/boot/dts/nvidia/Makefile b/arch/arm64/boot/dts/nvidia/Makefile
+index 9296d12d1..55f520485 100644
+--- a/arch/arm64/boot/dts/nvidia/Makefile
++++ b/arch/arm64/boot/dts/nvidia/Makefile
+@@ -7,6 +7,7 @@ dtb-$(CONFIG_ARCH_TEGRA_210_SOC) += tegra210-p3450-0000.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_210_SOC) += tegra210-smaug.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_210_SOC) += tegra210-p2894-0050-a08.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_186_SOC) += tegra186-p2771-0000.dtb
++dtb-$(CONFIG_ARCH_TEGRA_186_SOC) += tegra186-p3509-0000+p3636-0001.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_194_SOC) += tegra194-p2972-0000.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_194_SOC) += tegra194-p3509-0000+p3668-0000.dtb
+ dtb-$(CONFIG_ARCH_TEGRA_234_SOC) += tegra234-sim-vdk.dtb
+diff --git a/arch/arm64/boot/dts/nvidia/tegra186-p3509-0000+p3636-0001.dts b/arch/arm64/boot/dts/nvidia/tegra186-p3509-0000+p3636-0001.dts
+new file mode 100644
+index 000000000..eeb17ec0d
+--- /dev/null
++++ b/arch/arm64/boot/dts/nvidia/tegra186-p3509-0000+p3636-0001.dts
+@@ -0,0 +1,746 @@
++// SPDX-License-Identifier: GPL-2.0
++/dts-v1/;
++
++#include <dt-bindings/input/linux-event-codes.h>
++#include <dt-bindings/input/gpio-keys.h>
++#include <dt-bindings/mfd/max77620.h>
++
++#include "tegra186.dtsi"
++
++/* NVIDIA 5.10 tree: dt-bindings from nvidia/soc/tegra/kernel-include */
++#ifndef TEGRA186_MAIN_GPIO
++#define TEGRA186_MAIN_GPIO(port, offset) TEGRA_MAIN_GPIO(port, offset)
++#endif
++#ifndef TEGRA186_AON_GPIO
++#define TEGRA186_AON_GPIO(port, offset) TEGRA_AON_GPIO(port, offset)
++#endif
++
++/ {
++	model = "NVIDIA Jetson TX2 NX Developer Kit";
++	compatible = "nvidia,p3509-0000+p3636-0001", "nvidia,tegra186";
++
++	aliases {
++		ethernet0 = "/ethernet@2490000";
++		i2c0 = "/bpmp/i2c";
++		i2c1 = "/i2c@3160000";
++		i2c2 = "/i2c@c240000";
++		i2c3 = "/i2c@3180000";
++		i2c4 = "/i2c@3190000";
++		i2c5 = "/i2c@31c0000";
++		i2c6 = "/i2c@c250000";
++		i2c7 = "/i2c@31e0000";
++		mmc0 = "/mmc@3460000";
++		serial0 = &uarta;
++		serial2 = &uartc; /* JN30D header pins -> bench console */
++		/* NVIDIA sdhci-tegra indexes tables by the sdhciN alias (trial 0001 oops) */
++		sdhci0 = &sdmmc1;
++		sdhci1 = &sdmmc2;
++		sdhci2 = &sdmmc3;
++		sdhci3 = &sdmmc4;
++	};
++
++	chosen {
++		/* CBoot replaces bootargs; console is UARTC on the JN30D header */
++		bootargs = "earlycon=uart8250,mmio32,0x0c280000 console=ttyS2,115200n8";
++		stdout-path = "serial2:115200n8";
++	};
++
++	serial@c280000 {
++		/* UARTC: wired to the bench (bench USB-UART), shared with BPMP debug */
++		status = "okay";
++	};
++
++	memory@80000000 {
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x0 0x70000000>;
++	};
++
++	ethernet@2490000 {
++		status = "okay";
++
++		phy-reset-gpios = <&gpio_aon TEGRA186_AON_GPIO(AA, 6) GPIO_ACTIVE_LOW>;
++		phy-handle = <&phy>;
++		phy-mode = "rgmii-id";
++
++		mdio {
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			phy: phy@0 {
++				compatible = "ethernet-phy-ieee802.3-c22";
++				reg = <0x0>;
++				interrupt-parent = <&gpio_aon>;
++				interrupts = <TEGRA186_AON_GPIO(AA, 7) IRQ_TYPE_LEVEL_LOW>;
++				#phy-cells = <0>;
++			};
++		};
++	};
++
++	memory-controller@2c00000 {
++		status = "okay";
++	};
++
++	timer@3010000 {
++		status = "okay";
++	};
++
++	serial@3100000 {
++		status = "okay";
++	};
++
++	i2c@3160000 {
++		status = "okay";
++	};
++
++	i2c@3180000 {
++		status = "okay";
++
++		power-monitor@40 {
++			compatible = "ti,ina3221";
++			reg = <0x40>;
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			channel@0 {
++				reg = <0>;
++				label = "VDD_IN";
++				shunt-resistor-micro-ohms = <5>;
++			};
++
++			channel@1 {
++				reg = <1>;
++				label = "VDD_CPU_GPU";
++				shunt-resistor-micro-ohms = <5>;
++			};
++
++			channel@2 {
++				reg = <2>;
++				label = "VDD_SOC";
++				shunt-resistor-micro-ohms = <>;
++			};
++		};
++	};
++
++	ddc: i2c@3190000 {
++		status = "okay";
++	};
++
++	i2c@31c0000 {
++		status = "okay";
++	};
++
++	i2c@31e0000 {
++		status = "okay";
++	};
++
++	/* SDMMC4 (eMMC) */
++	mmc@3460000 {
++		status = "okay";
++		bus-width = <8>;
++		non-removable;
++
++		vqmmc-supply = <&vdd_1v8_ap>;
++		vmmc-supply = <&vdd_3v3_sys>;
++
++		/* trial 0004: tuning window and prod settings from stock R32.7.6 DTB (sdhci@3460000) */
++		nvidia,min-tap-delay = <0x54>;
++		nvidia,max-tap-delay = <0x88>;
++		nvidia,is-emmc;
++
++		prod-settings {
++			#prod-cells = <3>;
++			prod_c_ds { prod = <0x100 0xff0000 0x90000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>; };
++			prod_c_hs { prod = <0x100 0xff0000 0x90000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>; };
++			prod_c_ddr52 { prod = <0x100 0x1fff0000 0x5090000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>; };
++			prod_c_hs200 { prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x4000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000505>; };
++			prod_c_hs400 { prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x4000 0x10c 0x3f00 0x3f00 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000505>; };
++			prod_c_hs533 { prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x2000 0x1e0 0x0f 0x07 0x1e4 0x20000000 0x20000505>; };
++			prod { prod = <0x100 0x1fff002e 0x5090028 0x10c 0x3f00 0x3f00 0x1c0 0xbfc1ff8 0x8000050 0x1c4 0x77 0x00 0x120 0x20001 0x01 0x128 0x43000000 0x00>; };
++		};
++	};
++
++	hda@3510000 {
++		nvidia,model = "jetson-tx2-hda";
++		status = "okay";
++	};
++
++	padctl@3520000 {
++		status = "okay";
++		/* trial 0006: NVIDIA xhci-tegra takes the padctl IRQ from this node (stock: 3rd xhci irq) */
++		interrupts = <GIC_SPI 167 IRQ_TYPE_LEVEL_HIGH>;
++
++		avdd-pll-erefeut-supply = <&vdd_1v8_pll>;
++		avdd-usb-supply = <&vdd_3v3_sys>;
++		vclamp-usb-supply = <&vdd_1v8>;
++		vddio-hsic-supply = <&gnd>;
++
++		pads {
++			usb2 {
++				status = "okay";
++
++				lanes {
++					micro_b: usb2-0 {
++						nvidia,function = "xusb";
++						status = "okay";
++					};
++
++					usb2-1 {
++						nvidia,function = "xusb";
++						status = "okay";
++					};
++
++					usb2-2 {
++						nvidia,function = "xusb";
++						status = "okay";
++					};
++				};
++			};
++
++			usb3 {
++				status = "okay";
++
++				lanes {
++					usb3-1 {
++						nvidia,function = "xusb";
++						status = "okay";
++					};
++				};
++			};
++		};
++
++		ports {
++			usb2-0 {
++				status = "okay";
++				mode = "otg";
++				vbus-supply = <&vdd_5v0_sys>;
++				usb-role-switch;
++
++				connector {
++					compatible = "gpio-usb-b-connector",
++						     "usb-b-connector";
++					label = "micro-USB";
++					type = "micro";
++					vbus-gpios = <&gpio
++						      TEGRA186_MAIN_GPIO(L, 4)
++						      GPIO_ACTIVE_LOW>;
++					id-gpios = <&pmic 0 GPIO_ACTIVE_HIGH>;
++				};
++			};
++
++			usb2-1 {
++				status = "okay";
++				mode = "host";
++
++				vbus-supply = <&vdd_5v0_sys>;
++			};
++
++			usb2-2 {
++				status = "okay";
++				mode = "host";
++
++				vbus-supply = <&vdd_5v0_sys>;
++			};
++
++			usb3-1 {
++				nvidia,usb2-companion = <1>;
++				vbus-supply = <&vdd_5v0_sys>;
++				status = "okay";
++			};
++		};
++	};
++
++	usb@3530000 {
++		status = "okay";
++
++		phys = <&{/padctl@3520000/pads/usb2/lanes/usb2-0}>,
++		       <&{/padctl@3520000/pads/usb2/lanes/usb2-1}>,
++		       <&{/padctl@3520000/pads/usb2/lanes/usb2-2}>,
++		       <&{/padctl@3520000/pads/usb3/lanes/usb3-1}>;
++		phy-names = "usb2-0", "usb2-1", "usb2-2", "usb3-1";
++	};
++
++	usb@3550000 {
++		status = "okay";
++
++		phys = <&micro_b>;
++		phy-names = "usb2-0";
++	};
++
++	hsp@3c00000 {
++		status = "okay";
++	};
++
++	i2c@c240000 {
++		status = "okay";
++	};
++
++	i2c@c250000 {
++		status = "okay";
++
++		/* module ID EEPROM */
++		eeprom@50 {
++			compatible = "atmel,24c02";
++			reg = <0x50>;
++
++			label = "module";
++			vcc-supply = <&vdd_1v8>;
++			address-width = <8>;
++			pagesize = <8>;
++			size = <256>;
++			read-only;
++		};
++
++		/* carrier board ID EEPROM */
++		eeprom@57 {
++			compatible = "atmel,24c02";
++			reg = <0x57>;
++
++			label = "system";
++			vcc-supply = <&vdd_1v8>;
++			address-width = <8>;
++			pagesize = <8>;
++			size = <256>;
++			read-only;
++		};
++	};
++
++	rtc@c2a0000 {
++		status = "okay";
++	};
++
++	pwm@c340000 {
++		status = "okay";
++	};
++
++	pmc@c360000 {
++		nvidia,invert-interrupt;
++	};
++
++	pcie@10003000 {
++		status = "okay";
++
++		dvdd-pex-supply = <&vdd_pex>;
++		hvdd-pex-pll-supply = <&vdd_1v8>;
++		hvdd-pex-supply = <&vdd_1v8>;
++		vddio-pexctl-aud-supply = <&vdd_1v8>;
++
++		pci@1,0 {
++			nvidia,num-lanes = <2>;
++			status = "okay";
++		};
++
++		pci@2,0 {
++			nvidia,num-lanes = <1>;
++			status = "disabled";
++		};
++
++		pci@3,0 {
++			nvidia,num-lanes = <1>;
++			status = "okay";
++		};
++	};
++
++	host1x@13e00000 {
++		status = "okay";
++
++		dpaux@15040000 {
++			status = "okay";
++		};
++
++		display-hub@15200000 {
++			status = "okay";
++		};
++
++		dsi@15300000 {
++			status = "disabled";
++		};
++
++		/* DP */
++		sor@15540000 {
++			status = "okay";
++
++			avdd-io-hdmi-dp-supply = <&vdd_hdmi_1v05>;
++			vdd-hdmi-dp-pll-supply = <&vdd_1v8_ap>;
++
++			nvidia,dpaux = <&dpaux>;
++		};
++
++		/* HDMI */
++		sor@15580000 {
++			status = "okay";
++
++			avdd-io-hdmi-dp-supply = <&vdd_hdmi_1v05>;
++			vdd-hdmi-dp-pll-supply = <&vdd_1v8_ap>;
++			hdmi-supply = <&vdd_hdmi>;
++
++			nvidia,ddc-i2c-bus = <&ddc>;
++			nvidia,hpd-gpio = <&gpio TEGRA186_MAIN_GPIO(P, 1)
++						 GPIO_ACTIVE_LOW>;
++		};
++
++		dpaux@155c0000 {
++			status = "okay";
++		};
++	};
++
++	gpu@17000000 {
++		/* no GP10B nvgpu in this tree yet */
++		status = "disabled";
++	};
++
++	/* fan: no pwm@ node in the 5.10 tegra186.dtsi; dropped for trial 0001 */
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		power {
++			label = "Power";
++			gpios = <&gpio_aon TEGRA186_AON_GPIO(FF, 0)
++					   GPIO_ACTIVE_LOW>;
++			linux,input-type = <EV_KEY>;
++			linux,code = <KEY_POWER>;
++			debounce-interval = <10>;
++			wakeup-event-action = <EV_ACT_ASSERTED>;
++			wakeup-source;
++		};
++
++		volume-up {
++			label = "Volume Up";
++			gpios = <&gpio_aon TEGRA186_AON_GPIO(FF, 1)
++					   GPIO_ACTIVE_LOW>;
++			linux,input-type = <EV_KEY>;
++			linux,code = <KEY_VOLUMEUP>;
++			debounce-interval = <10>;
++		};
++
++		volume-down {
++			label = "Volume Down";
++			gpios = <&gpio_aon TEGRA186_AON_GPIO(FF, 2)
++					   GPIO_ACTIVE_LOW>;
++			linux,input-type = <EV_KEY>;
++			linux,code = <KEY_VOLUMEDOWN>;
++			debounce-interval = <10>;
++		};
++	};
++
++	cpus {
++		cpu@0 {
++			enable-method = "psci";
++		};
++
++		cpu@1 {
++			enable-method = "psci";
++		};
++
++		cpu@2 {
++			enable-method = "psci";
++		};
++
++		cpu@3 {
++			enable-method = "psci";
++		};
++
++		cpu@4 {
++			enable-method = "psci";
++		};
++
++		cpu@5 {
++			enable-method = "psci";
++		};
++	};
++
++	bpmp {
++		i2c {
++			status = "okay";
++
++			pmic: pmic@3c {
++				compatible = "maxim,max77620";
++				reg = <0x3c>;
++
++				interrupt-parent = <&pmc>;
++				interrupts = <24 IRQ_TYPE_LEVEL_LOW>;
++				#interrupt-cells = <2>;
++				interrupt-controller;
++
++				#gpio-cells = <2>;
++				gpio-controller;
++
++				pinctrl-names = "default";
++				pinctrl-0 = <&max77620_default>;
++
++				max77620_default: pinmux {
++					gpio0 {
++						pins = "gpio0";
++						function = "gpio";
++					};
++
++					gpio1 {
++						pins = "gpio1";
++						function = "fps-out";
++						maxim,active-fps-source = <MAX77620_FPS_SRC_0>;
++					};
++
++					gpio2 {
++						pins = "gpio2";
++						function = "fps-out";
++						maxim,active-fps-source = <MAX77620_FPS_SRC_1>;
++					};
++
++					gpio3 {
++						pins = "gpio3";
++						function = "fps-out";
++						maxim,active-fps-source = <MAX77620_FPS_SRC_1>;
++					};
++
++					gpio4 {
++						pins = "gpio4";
++						function = "32k-out1";
++						drive-push-pull = <1>;
++					};
++
++					gpio5 {
++						pins = "gpio5";
++						function = "gpio";
++						drive-push-pull = <0>;
++					};
++
++					gpio6 {
++						pins = "gpio6";
++						function = "gpio";
++						drive-push-pull = <1>;
++					};
++
++					gpio7 {
++						pins = "gpio7";
++						function = "gpio";
++						drive-push-pull = <1>;
++					};
++				};
++
++				fps {
++					fps0 {
++						maxim,fps-event-source = <MAX77620_FPS_EVENT_SRC_EN0>;
++						maxim,shutdown-fps-time-period-us = <640>;
++					};
++
++					fps1 {
++						maxim,fps-event-source = <MAX77620_FPS_EVENT_SRC_EN1>;
++						maxim,shutdown-fps-time-period-us = <640>;
++					};
++
++					fps2 {
++						maxim,fps-event-source = <MAX77620_FPS_EVENT_SRC_EN0>;
++						maxim,shutdown-fps-time-period-us = <640>;
++					};
++				};
++
++				regulators {
++					in-sd0-supply = <&vdd_5v0_sys>;
++					in-sd1-supply = <&vdd_5v0_sys>;
++					in-sd2-supply = <&vdd_5v0_sys>;
++					in-sd3-supply = <&vdd_5v0_sys>;
++
++					in-ldo0-1-supply = <&vdd_5v0_sys>;
++					in-ldo2-supply = <&vdd_5v0_sys>;
++					in-ldo3-5-supply = <&vdd_5v0_sys>;
++					in-ldo4-6-supply = <&vdd_1v8>;
++					in-ldo7-8-supply = <&avdd_dsi_csi>;
++
++					sd0 {
++						regulator-name = "VDD_DDR_1V1_PMIC";
++						regulator-min-microvolt = <1100000>;
++						regulator-max-microvolt = <1100000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++
++					avdd_dsi_csi: sd1 {
++						regulator-name = "AVDD_DSI_CSI_1V2";
++						regulator-min-microvolt = <1200000>;
++						regulator-max-microvolt = <1200000>;
++					};
++
++					vdd_1v8: sd2 {
++						regulator-name = "VDD_1V8";
++						regulator-min-microvolt = <1800000>;
++						regulator-max-microvolt = <1800000>;
++					};
++
++					vdd_3v3_sys: sd3 {
++						regulator-name = "VDD_3V3_SYS";
++						regulator-min-microvolt = <3300000>;
++						regulator-max-microvolt = <3300000>;
++					};
++
++					vdd_1v8_pll: ldo0 {
++						regulator-name = "VDD_1V8_AP_PLL";
++						regulator-min-microvolt = <1800000>;
++						regulator-max-microvolt = <1800000>;
++					};
++
++					ldo2 {
++						regulator-name = "VDDIO_3V3_AOHV";
++						regulator-min-microvolt = <3300000>;
++						regulator-max-microvolt = <3300000>;
++						regulator-always-on;
++						regulator-boot-on;
++					};
++
++					vddio_sdmmc1: ldo3 {
++						regulator-name = "VDDIO_SDMMC1_AP";
++						regulator-min-microvolt = <1800000>;
++						regulator-max-microvolt = <3300000>;
++					};
++
++					ldo4 {
++						regulator-name = "VDD_RTC";
++						regulator-min-microvolt = <1000000>;
++						regulator-max-microvolt = <1000000>;
++					};
++
++					vddio_sdmmc3: ldo5 {
++						regulator-name = "VDDIO_SDMMC3_AP";
++						regulator-min-microvolt = <2800000>;
++						regulator-max-microvolt = <2800000>;
++					};
++
++					vdd_hdmi_1v05: ldo7 {
++						regulator-name = "VDD_HDMI_1V05";
++						regulator-min-microvolt = <1050000>;
++						regulator-max-microvolt = <1050000>;
++					};
++
++					vdd_pex: ldo8 {
++						regulator-name = "VDD_PEX_1V05";
++						regulator-min-microvolt = <1050000>;
++						regulator-max-microvolt = <1050000>;
++					};
++				};
++			};
++		};
++	};
++
++	psci {
++		compatible = "arm,psci-1.0";
++		status = "okay";
++		method = "smc";
++	};
++
++	gnd: regulator@0 {
++		compatible = "regulator-fixed";
++		regulator-name = "GND";
++		regulator-min-microvolt = <0>;
++		regulator-max-microvolt = <0>;
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++	vdd_5v0_sys: regulator@1 {
++		compatible = "regulator-fixed";
++		regulator-name = "VDD_5V0_SYS";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++		regulator-always-on;
++		regulator-boot-on;
++	};
++
++	vdd_1v8_ap: regulator@2 {
++		compatible = "regulator-fixed";
++		regulator-name = "VDD_1V8_AP";
++		regulator-min-microvolt = <1800000>;
++		regulator-max-microvolt = <1800000>;
++
++		gpio = <&pmic 1 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++
++		vin-supply = <&vdd_1v8>;
++	};
++
++	vdd_hdmi: regulator@3 {
++		compatible = "regulator-fixed";
++		regulator-name = "VDD_5V0_HDMI_CON";
++		regulator-min-microvolt = <5000000>;
++		regulator-max-microvolt = <5000000>;
++
++		vin-supply = <&vdd_5v0_sys>;
++	};
++
++	thermal-zones {
++		cpu {
++			polling-delay = <0>;
++			polling-delay-passive = <500>;
++			status = "okay";
++
++			trips {
++				cpu_trip_critical: critical {
++					temperature = <96500>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++
++				cpu_trip_hot: hot {
++					temperature = <79000>;
++					hysteresis = <2000>;
++					type = "hot";
++				};
++
++				cpu_trip_active: active {
++					temperature = <62000>;
++					hysteresis = <2000>;
++					type = "active";
++				};
++
++				cpu_trip_passive: passive {
++					temperature = <45000>;
++					hysteresis = <2000>;
++					type = "passive";
++				};
++			};
++
++			/* cooling-maps to the pwm fan dropped for trial 0001 */
++		};
++
++		gpu {
++			polling-delay = <0>;
++			polling-delay-passive = <500>;
++			status = "okay";
++
++			trips {
++				gpu_alert0: critical {
++					temperature = <99000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++
++		aux {
++			polling-delay = <0>;
++			polling-delay-passive = <500>;
++			status = "okay";
++
++			trips {
++				aux_alert0: critical {
++					temperature = <90000>;
++					hysteresis = <0>;
++					type = "critical";
++				};
++			};
++		};
++	};
++
++	/*
++	 * trial 0006: CBoot (R32.7.6) only enables CPU nodes whose reg uses
++	 * two cells, as in the stock DTB; with mainline one-cell reg it marks
++	 * them all disabled and Linux runs on 1 CPU.
++	 */
++	cpus {
++		#address-cells = <2>;
++		cpu@0 { reg = <0x0 0x000>; };
++		cpu@1 { reg = <0x0 0x001>; };
++		cpu@2 { reg = <0x0 0x100>; };
++		cpu@3 { reg = <0x0 0x101>; };
++		cpu@4 { reg = <0x0 0x102>; };
++		cpu@5 { reg = <0x0 0x103>; };
++	};
++};
+diff --git a/drivers/gpio/gpio-tegra186.c b/drivers/gpio/gpio-tegra186.c
+index 5e57824b2..b58af690c 100644
+--- a/drivers/gpio/gpio-tegra186.c
++++ b/drivers/gpio/gpio-tegra186.c
+@@ -530,6 +530,9 @@ static int tegra186_gpio_direction_input(struct gpio_chip *chip,
+ 	writel(value, base + TEGRA186_GPIO_ENABLE_CONFIG);
+ 
+ 	ret = pinctrl_gpio_direction_input(chip->base + offset);
++	/* tx2nx: t186 has no pin ranges in this driver; pinctrl defers forever */
++	if (ret == -EPROBE_DEFER && !gpio->soc->pinmux)
++		ret = 0;
+ 	if (ret < 0)
+ 		dev_err(chip->parent,
+ 			"Failed to set input direction: %d\n", ret);
+@@ -564,6 +567,9 @@ static int tegra186_gpio_direction_output(struct gpio_chip *chip,
+ 	value |= TEGRA186_GPIO_ENABLE_CONFIG_OUT;
+ 	writel(value, base + TEGRA186_GPIO_ENABLE_CONFIG);
+ 	ret = pinctrl_gpio_direction_output(chip->base + offset);
++	/* tx2nx: t186 has no pin ranges in this driver; pinctrl defers forever */
++	if (ret == -EPROBE_DEFER && !gpio->soc->pinmux)
++		ret = 0;
+ 
+ 	if (ret < 0)
+ 		dev_err(chip->parent,
+diff --git a/drivers/usb/host/xhci-tegra.c b/drivers/usb/host/xhci-tegra.c
+index bfdd536b2..946cafc93 100644
+--- a/drivers/usb/host/xhci-tegra.c
++++ b/drivers/usb/host/xhci-tegra.c
+@@ -2786,7 +2786,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 
+ 	tegra = devm_kzalloc(&pdev->dev, sizeof(*tegra), GFP_KERNEL);
+ 	if (!tegra)
+-		return -ENOMEM;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return -ENOMEM; }
+ 
+ 	tegra->soc = of_device_get_match_data(&pdev->dev);
+ 	mutex_init(&tegra->lock);
+@@ -2801,17 +2801,17 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 
+ 	err = tegra_xusb_init_context(tegra);
+ 	if (err < 0)
+-		return err;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return err; }
+ 
+ 	regs = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+ 	tegra->regs = devm_ioremap_resource(&pdev->dev, regs);
+ 	if (IS_ERR(tegra->regs))
+-		return PTR_ERR(tegra->regs);
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return PTR_ERR(tegra->regs); }
+ 
+ 	if (!tegra->soc->is_xhci_vf) {
+ 		tegra->fpci_base = devm_platform_ioremap_resource(pdev, 1);
+ 		if (IS_ERR(tegra->fpci_base))
+-			return PTR_ERR(tegra->fpci_base);
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return PTR_ERR(tegra->fpci_base); }
+ 		res = platform_get_resource(pdev, IORESOURCE_MEM, 1);
+ 		tegra->fpci_start = res->start;
+ 		tegra->fpci_len = resource_size(res);
+@@ -2820,12 +2820,12 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	if (tegra->soc->has_ipfs) {
+ 		tegra->ipfs_base = devm_platform_ioremap_resource(pdev, 2);
+ 		if (IS_ERR(tegra->ipfs_base))
+-			return PTR_ERR(tegra->ipfs_base);
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return PTR_ERR(tegra->ipfs_base); }
+ 	} else if (tegra->soc->has_bar2) {
+ 		res = platform_get_resource(pdev, IORESOURCE_MEM, 2);
+ 		tegra->bar2_base = devm_ioremap_resource(&pdev->dev, res);
+ 		if (IS_ERR(tegra->bar2_base))
+-			return PTR_ERR(tegra->bar2_base);
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return PTR_ERR(tegra->bar2_base); }
+ 
+ 		tegra->bar2_start = res->start;
+ 		tegra->bar2_len = resource_size(res);
+@@ -2833,12 +2833,12 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 
+ 	tegra->xhci_irq = platform_get_irq(pdev, 0);
+ 	if (tegra->xhci_irq < 0)
+-		return tegra->xhci_irq;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return tegra->xhci_irq; }
+ 
+ 	if (!tegra->soc->is_xhci_vf) {
+ 		tegra->mbox_irq = platform_get_irq(pdev, 1);
+ 		if (tegra->mbox_irq < 0)
+-			return tegra->mbox_irq;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return tegra->mbox_irq; }
+ 	}
+ 
+ 	if ((tegra->soc->num_wakes > 0) &&
+@@ -2850,7 +2850,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 					tegra->soc->num_wakes,
+ 					sizeof(*tegra->wake_irqs), GFP_KERNEL);
+ 		if (!tegra->wake_irqs)
+-			return -ENOMEM;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return -ENOMEM; }
+ 
+ 		for (i = 0; i < tegra->soc->num_wakes; i++) {
+ 			char irq_name[] = "wakeX";
+@@ -2859,10 +2859,10 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 			snprintf(irq_name, sizeof(irq_name), "wake%d", i);
+ 			tegra->wake_irqs[i] = platform_get_irq_byname(pdev, irq_name);
+ 			if (tegra->wake_irqs[i] < 0)
+-				return tegra->wake_irqs[i];
++				{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return tegra->wake_irqs[i]; }
+ 			desc = irq_to_desc(tegra->wake_irqs[i]);
+ 			if (!desc)
+-				return -EINVAL;
++				{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return -EINVAL; }
+ 			irq_set_irq_type(tegra->wake_irqs[i],
+ 					irqd_get_trigger_type(&desc->irq_data));
+ 		}
+@@ -2870,80 +2870,80 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 
+ 	tegra->padctl = tegra_xusb_padctl_get(&pdev->dev);
+ 	if (IS_ERR(tegra->padctl))
+-		return PTR_ERR(tegra->padctl);
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return PTR_ERR(tegra->padctl); }
+ 
+ 	np = of_parse_phandle(pdev->dev.of_node, "nvidia,xusb-padctl", 0);
+ 	if (!np)
+-		return -ENODEV;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return -ENODEV; }
+ 
+ 	if (tegra->soc->is_xhci_vf)
+-		goto skip_clock_and_reg;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto skip_clock_and_reg; }
+ 
+ 	tegra->padctl_irq = of_irq_get(np, 0);
+ 	if (tegra->padctl_irq <= 0)
+-		return (tegra->padctl_irq == 0) ? -ENODEV : tegra->padctl_irq;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return (tegra->padctl_irq == 0) ? -ENODEV : tegra->padctl_irq; }
+ 
+ 	tegra->host_clk = devm_clk_get(&pdev->dev, "xusb_host");
+ 	if (IS_ERR(tegra->host_clk)) {
+ 		err = PTR_ERR(tegra->host_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_host: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->falcon_clk = devm_clk_get(&pdev->dev, "xusb_falcon_src");
+ 	if (IS_ERR(tegra->falcon_clk)) {
+ 		err = PTR_ERR(tegra->falcon_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_falcon_src: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->ss_clk = devm_clk_get(&pdev->dev, "xusb_ss");
+ 	if (IS_ERR(tegra->ss_clk)) {
+ 		err = PTR_ERR(tegra->ss_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_ss: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->ss_src_clk = devm_clk_get(&pdev->dev, "xusb_ss_src");
+ 	if (IS_ERR(tegra->ss_src_clk)) {
+ 		err = PTR_ERR(tegra->ss_src_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_ss_src: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->hs_src_clk = devm_clk_get(&pdev->dev, "xusb_hs_src");
+ 	if (IS_ERR(tegra->hs_src_clk)) {
+ 		err = PTR_ERR(tegra->hs_src_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_hs_src: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->fs_src_clk = devm_clk_get(&pdev->dev, "xusb_fs_src");
+ 	if (IS_ERR(tegra->fs_src_clk)) {
+ 		err = PTR_ERR(tegra->fs_src_clk);
+ 		dev_err(&pdev->dev, "failed to get xusb_fs_src: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->pll_u_480m = devm_clk_get(&pdev->dev, "pll_u_480m");
+ 	if (IS_ERR(tegra->pll_u_480m)) {
+ 		err = PTR_ERR(tegra->pll_u_480m);
+ 		dev_err(&pdev->dev, "failed to get pll_u_480m: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->clk_m = devm_clk_get(&pdev->dev, "clk_m");
+ 	if (IS_ERR(tegra->clk_m)) {
+ 		err = PTR_ERR(tegra->clk_m);
+ 		dev_err(&pdev->dev, "failed to get clk_m: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	tegra->pll_e = devm_clk_get(&pdev->dev, "pll_e");
+ 	if (IS_ERR(tegra->pll_e)) {
+ 		err = PTR_ERR(tegra->pll_e);
+ 		dev_err(&pdev->dev, "failed to get pll_e: %d\n", err);
+-		goto put_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 	}
+ 
+ 	if (!of_property_read_bool(pdev->dev.of_node, "power-domains")) {
+@@ -2953,7 +2953,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 			err = PTR_ERR(tegra->host_rst);
+ 			dev_err(&pdev->dev,
+ 				"failed to get xusb_host reset: %d\n", err);
+-			goto put_padctl;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 		}
+ 
+ 		tegra->ss_rst = devm_reset_control_get(&pdev->dev, "xusb_ss");
+@@ -2961,19 +2961,19 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 			err = PTR_ERR(tegra->ss_rst);
+ 			dev_err(&pdev->dev, "failed to get xusb_ss reset: %d\n",
+ 				err);
+-			goto put_padctl;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_padctl; }
+ 		}
+ 	} else {
+ 		err = tegra_xusb_powerdomain_init(&pdev->dev, tegra);
+ 		if (err)
+-			goto put_powerdomains;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ 	tegra->supplies = devm_kcalloc(&pdev->dev, tegra->soc->num_supplies,
+ 				       sizeof(*tegra->supplies), GFP_KERNEL);
+ 	if (!tegra->supplies) {
+ 		err = -ENOMEM;
+-		goto put_powerdomains;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ 	regulator_bulk_set_supply_names(tegra->supplies,
+@@ -2984,13 +2984,13 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 				      tegra->supplies);
+ 	if (err) {
+ 		dev_err(&pdev->dev, "failed to get regulators: %d\n", err);
+-		goto put_powerdomains;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ 	if (tegra_platform_is_fpga()) {
+ 		err = fpga_clock_hacks(pdev);
+ 		if (err)
+-			goto put_powerdomains;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ skip_clock_and_reg:
+@@ -3004,7 +3004,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 				   sizeof(*tegra->phys), GFP_KERNEL);
+ 	if (!tegra->phys) {
+ 		err = -ENOMEM;
+-		goto put_powerdomains;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ 	for (i = 0, k = 0; i < tegra->soc->num_types; i++) {
+@@ -3026,7 +3026,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 					"failed to get PHY %s: %ld\n", prop,
+ 					PTR_ERR(phy));
+ 				err = PTR_ERR(phy);
+-				goto put_powerdomains;
++				{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 			}
+ 
+ 			if (phy || !tegra->soc->is_xhci_vf)
+@@ -3040,7 +3040,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 				    dev_name(&pdev->dev));
+ 	if (!tegra->hcd) {
+ 		err = -ENOMEM;
+-		goto put_powerdomains;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_powerdomains; }
+ 	}
+ 
+ 	tegra->hcd->skip_phy_initialization = 1;
+@@ -3055,18 +3055,18 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	platform_set_drvdata(pdev, tegra);
+ 
+ 	if (tegra->soc->is_xhci_vf)
+-		goto skip_clock_and_reg_en;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto skip_clock_and_reg_en; }
+ 
+ 	err = tegra_xusb_clk_enable(tegra);
+ 	if (err) {
+ 		dev_err(tegra->dev, "failed to enable clocks: %d\n", err);
+-		goto put_hcd;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_hcd; }
+ 	}
+ 
+ 	err = regulator_bulk_enable(tegra->soc->num_supplies, tegra->supplies);
+ 	if (err) {
+ 		dev_err(tegra->dev, "failed to enable regulators: %d\n", err);
+-		goto disable_clk;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto disable_clk; }
+ 	}
+ 
+ skip_clock_and_reg_en:
+@@ -3074,7 +3074,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	err = tegra_xusb_phy_enable(tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to enable PHYs: %d\n", err);
+-		goto disable_regulator;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto disable_regulator; }
+ 	}
+ 
+ 	/*
+@@ -3084,27 +3084,27 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	err = dma_set_mask_and_coherent(tegra->dev, DMA_BIT_MASK(40));
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to set DMA mask: %d\n", err);
+-		goto disable_phy;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto disable_phy; }
+ 	}
+ 
+ 	tegra_xusb_debugfs_init(tegra);
+ 	tegra_sysfs_register(pdev);
+ 
+ 	if (tegra->soc->is_xhci_vf)
+-		goto skip_firmware_load;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto skip_firmware_load; }
+ 
+ 	if (!tegra->soc->has_ifr || tegra->soc->load_ifr_rom) {
+ 		err = tegra_xusb_request_firmware(tegra);
+ 		if (err < 0) {
+ 			dev_err(&pdev->dev,
+ 				"failed to request firmware: %d\n", err);
+-			goto disable_phy;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto disable_phy; }
+ 		}
+ 	}
+ 
+ 	err = tegra_xusb_unpowergate_partitions(tegra);
+ 	if (err)
+-		goto free_firmware;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto free_firmware; }
+ 
+ 	tegra_xusb_config(tegra);
+ 
+@@ -3117,14 +3117,14 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 		err = tegra_xusb_load_firmware(tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to load firmware: %d\n", err);
+-		goto powergate;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto powergate; }
+ 	}
+ 
+ skip_firmware_load:
+ 	err = usb_add_hcd(tegra->hcd, tegra->xhci_irq, IRQF_SHARED);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to add USB HCD: %d\n", err);
+-		goto powergate;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto powergate; }
+ 	}
+ 
+ 	device_wakeup_enable(tegra->hcd->self.controller);
+@@ -3138,7 +3138,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	if (!xhci->shared_hcd) {
+ 		dev_err(&pdev->dev, "failed to create shared HCD\n");
+ 		err = -ENOMEM;
+-		goto remove_usb2;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto remove_usb2; }
+ 	}
+ 
+ 	if (HCC_MAX_PSA(xhci->hcc_params) >= 4)
+@@ -3147,11 +3147,11 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	err = usb_add_hcd(xhci->shared_hcd, tegra->xhci_irq, IRQF_SHARED);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to add shared HCD: %d\n", err);
+-		goto put_usb3;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto put_usb3; }
+ 	}
+ 
+ 	if (tegra->soc->is_xhci_vf)
+-		goto skip_mbox_and_padctl;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto skip_mbox_and_padctl; }
+ 
+ 	tegra->fwdev = devm_tegrafw_register(&pdev->dev, NULL,
+ 			TFW_NORMAL, fw_version_show, NULL);
+@@ -3165,20 +3165,20 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 					dev_name(&pdev->dev), tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to request IRQ: %d\n", err);
+-		goto remove_usb3;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto remove_usb3; }
+ 	}
+ 
+ 	err = devm_request_threaded_irq(&pdev->dev, tegra->padctl_irq, NULL, tegra_xusb_padctl_irq,
+ 					IRQF_ONESHOT, dev_name(&pdev->dev), tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to request padctl IRQ: %d\n", err);
+-		goto remove_mbox_irq;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto remove_mbox_irq; }
+ 	}
+ 
+ 	err = tegra_xusb_enable_firmware_messages(tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to enable messages: %d\n", err);
+-		goto remove_padctl_irq;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto remove_padctl_irq; }
+ 	}
+ 
+ skip_mbox_and_padctl:
+@@ -3191,14 +3191,14 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 		if (err < 0) {
+ 			dev_err(&pdev->dev,
+ 			"Failed to init IVC channel with xhci_server\n");
+-			goto remove_padctl_irq;
++			{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto remove_padctl_irq; }
+ 		}
+ 	}
+ 
+ 	err = tegra_xusb_init_usb_phy(tegra);
+ 	if (err < 0) {
+ 		dev_err(&pdev->dev, "failed to init USB PHY: %d\n", err);
+-		goto ivc_unreserve;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto ivc_unreserve; }
+ 	}
+ 
+ 	tegra_xusb_enable_eu3s(tegra);
+@@ -3224,7 +3224,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 	if (err) {
+ 		dev_err(tegra->dev,
+ 			"Can't register reload_hcd attribute\n");
+-		goto ivc_unreserve;
++		{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); goto ivc_unreserve; }
+ 	}
+ 
+ 	INIT_WORK(&xhci->tegra_xhci_reinit_work, xhci_reinit_work);
+@@ -3271,7 +3271,7 @@ static int tegra_xusb_probe(struct platform_device *pdev)
+ 		tegra_xusb_powerdomain_remove(&pdev->dev, tegra);
+ put_padctl:
+ 	tegra_xusb_padctl_put(tegra->padctl);
+-	return err;
++	{ dev_err(&pdev->dev, "tx2nx: probe exit at line %d\n", __LINE__); return err; }
+ }
+ 
+ static void tegra_xusb_power_down(struct tegra_xusb *tegra)

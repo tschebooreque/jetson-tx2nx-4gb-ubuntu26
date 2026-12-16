@@ -1,0 +1,92 @@
+From 7274a9aa02a9370396e3f1b2bb34a3e0c23221ea Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Tue, 15 Dec 2026 10:07:29 +0100
+Subject: [PATCH 17/18] tegradc: T186 eMMC boot: defer until the DDC I2C
+ adapter exists; sor_destroy without pinctrl
+
+---
+ nvidia/drivers/video/tegra/dc/dc.c      | 25 +++++++++++++++++++++++++
+ nvidia/drivers/video/tegra/dc/hdmi2.0.c | 11 ++++++-----
+ nvidia/drivers/video/tegra/dc/sor.c     |  4 +++-
+ 3 files changed, 34 insertions(+), 6 deletions(-)
+
+diff --git a/nvidia/drivers/video/tegra/dc/dc.c b/nvidia/drivers/video/tegra/dc/dc.c
+index 86058c29f..5fea06a33 100644
+--- a/nvidia/drivers/video/tegra/dc/dc.c
++++ b/nvidia/drivers/video/tegra/dc/dc.c
+@@ -28,6 +28,7 @@
+ #include <linux/tegra-pm.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/of_device.h>
++#include <linux/i2c.h>
+ #include <linux/clk.h>
+ #include <linux/mutex.h>
+ #include <linux/delay.h>
+@@ -6417,6 +6418,30 @@ static int tegra_dc_probe(struct platform_device *ndev)
+ 	if (tegra_dc_is_nvdisplay() && !tegra_dc_common_probe_status())
+ 		return -EPROBE_DEFER;
+ 
++	/*
++	 * HDMI/DP: the DDC adapter is an ordinary I2C controller that may
++	 * register after us (async probing). Defer here, before anything is
++	 * set up: the later failure path in tegra_dc_hdmi_init is not safe.
++	 */
++	{
++		struct device_node *conn = of_parse_phandle(np,
++					"nvidia,dc-connector", 0);
++		struct device_node *ddc = conn ? of_parse_phandle(conn,
++					"nvidia,ddc-i2c-bus", 0) : NULL;
++		struct i2c_adapter *adap = ddc ?
++					of_find_i2c_adapter_by_node(ddc) : NULL;
++
++		of_node_put(conn);
++		if (ddc && !adap) {
++			of_node_put(ddc);
++			dev_info(&ndev->dev, "DDC I2C adapter not ready, deferring\n");
++			return -EPROBE_DEFER;
++		}
++		of_node_put(ddc);
++		if (adap)
++			put_device(&adap->dev);
++	}
++
+ 	/* Serialize dc device registration */
+ 	mutex_lock(&tegra_dc_registration_lock);
+ 
+diff --git a/nvidia/drivers/video/tegra/dc/hdmi2.0.c b/nvidia/drivers/video/tegra/dc/hdmi2.0.c
+index 9c5f91108..cdcd0f549 100644
+--- a/nvidia/drivers/video/tegra/dc/hdmi2.0.c
++++ b/nvidia/drivers/video/tegra/dc/hdmi2.0.c
+@@ -250,11 +250,12 @@ static int tegra_hdmi_ddc_init(struct tegra_hdmi *hdmi)
+ 		dev_err(&dc->ndev->dev,
+ 			"hdmi: can't get adpater for ddc bus %d\n",
+ 			dc->out->ddc_bus);
+-#if KERNEL_VERSION(5, 4, 0) > LINUX_VERSION_CODE
+-		err = -EBUSY;
+-#else
+-		err = driver_deferred_probe_check_state(&dc->ndev->dev);
+-#endif
++		/*
++		 * The DDC adapter is an ordinary I2C controller that may probe
++		 * after us (async probing): always defer, so the probe retries
++		 * once the adapter is registered.
++		 */
++		err = -EPROBE_DEFER;
+ 		goto fail_edid_free;
+ 	}
+ 
+diff --git a/nvidia/drivers/video/tegra/dc/sor.c b/nvidia/drivers/video/tegra/dc/sor.c
+index bf9b11c9e..2f5cb50b3 100644
+--- a/nvidia/drivers/video/tegra/dc/sor.c
++++ b/nvidia/drivers/video/tegra/dc/sor.c
+@@ -1145,7 +1145,9 @@ void tegra_dc_sor_destroy(struct tegra_dc_sor_data *sor)
+ 
+ 	iounmap(sor->base);
+ 
+-	devm_pinctrl_put(sor->pinctrl_sor);
++	if (sor->pinctrl_sor)
++		devm_pinctrl_put(sor->pinctrl_sor);
++	sor->pinctrl_sor = NULL;
+ 	sor->dpd_enable = NULL;
+ 	sor->dpd_disable = NULL;
+ 	if ((!(sor->irq < 0)) && sor->audio_support)

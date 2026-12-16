@@ -1,0 +1,33 @@
+From 1c2cf85ef058baf2461b9dd47f86a4e50e694299 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Mon, 14 Dec 2026 00:16:06 +0100
+Subject: [PATCH 10/18] nvgpu: gp10b tx2: enable railgating and ELPG
+
+Both work once host1x is the real T186 nvhost: GPU genpd goes off
+when idle, unrailgate and PMU reboot succeed, CUDA 11.4 passes.
+---
+ .../gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c     | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+index 13775c84d..ce9720b6b 100644
+--- a/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
++++ b/nvidia/nvgpu/drivers/gpu/nvgpu/os/linux/platform_gp10b_tegra_tx2.c
+@@ -209,13 +209,10 @@ struct gk20a_platform gp10b_tegra_platform = {
+ #endif
+ 	.railgate_delay_init	= 500,
+ 	.ldiv_slowdown_factor_init = SLOWDOWN_FACTOR_FPDIV_BY16,
+-	/* tx2nx: unrailgate re-boot of the PMU fails (LSF bootstrap queue write); keep powered */
+-	.can_railgate_init	= false,
+-	/*
+-	 * tx2nx: with ELPG on, FECS never finishes the golden context save on
+-	 * the first channel (GR stays busy); keep ELPG off for now.
+-	 */
+-	.enable_elpg		= false,
++	/* tx2nx: railgating works once host1x is real (T186 nvhost port) */
++	.can_railgate_init	= true,
++	/* tx2nx: ELPG works with the real host1x (the old FECS hang was the stub) */
++	.enable_elpg		= true,
+ 	.enable_elpg_ms		= false,
+ 	.can_elpg_init		= true,
+ 	.enable_blcg		= true,

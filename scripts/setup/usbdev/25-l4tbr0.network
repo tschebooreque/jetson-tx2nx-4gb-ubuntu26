@@ -1,0 +1,14 @@
+# USB device mode: the host on the OTG port gets 192.168.55.100 (pool .100-.107).
+[Match]
+Name=l4tbr0
+
+[Network]
+Address=192.168.55.1/24
+DHCPServer=yes
+ConfigureWithoutCarrier=yes
+
+[DHCPServer]
+PoolOffset=100
+PoolSize=8
+EmitDNS=no
+EmitRouter=no

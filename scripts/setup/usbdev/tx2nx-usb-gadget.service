@@ -1,0 +1,13 @@
+[Unit]
+Description=Jetson TX2 NX USB device mode (RNDIS/ECM 192.168.55.1, ACM console)
+After=sys-kernel-config.mount systemd-modules-load.service
+Before=systemd-networkd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/tx2nx-usb-gadget.sh start
+ExecStop=/usr/local/sbin/tx2nx-usb-gadget.sh stop
+
+[Install]
+WantedBy=multi-user.target

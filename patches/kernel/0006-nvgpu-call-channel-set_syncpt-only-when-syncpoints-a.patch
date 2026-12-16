@@ -1,0 +1,25 @@
+From ccf3d3d46bce5a9dd84dfbb55dd42dcbc4365822 Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Sun, 13 Dec 2026 20:21:19 +0100
+Subject: [PATCH 06/18] nvgpu: call channel set_syncpt only when syncpoints are
+ in use
+
+---
+ nvidia/nvgpu/drivers/gpu/nvgpu/common/fifo/channel.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/nvidia/nvgpu/drivers/gpu/nvgpu/common/fifo/channel.c b/nvidia/nvgpu/drivers/gpu/nvgpu/common/fifo/channel.c
+index 6f3317a96..916452153 100644
+--- a/nvidia/nvgpu/drivers/gpu/nvgpu/common/fifo/channel.c
++++ b/nvidia/nvgpu/drivers/gpu/nvgpu/common/fifo/channel.c
+@@ -364,7 +364,9 @@ static int channel_setup_kernelmode(struct nvgpu_channel *c,
+ 		}
+ 		nvgpu_mutex_release(&c->sync_lock);
+ 
+-		if (g->ops.channel.set_syncpt != NULL) {
++		/* tx2nx: only with syncpoint sync; semaphore sync has no syncpt */
++		if (g->ops.channel.set_syncpt != NULL &&
++				nvgpu_has_syncpoints(g)) {
+ 			err = g->ops.channel.set_syncpt(c);
+ 			if (err != 0) {
+ 				goto clean_up_sync;

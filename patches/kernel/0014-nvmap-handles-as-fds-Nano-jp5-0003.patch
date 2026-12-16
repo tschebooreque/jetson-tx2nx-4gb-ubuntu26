@@ -1,0 +1,41 @@
+From 0d7eccce6937441c2c9a04d01b68816af087222d Mon Sep 17 00:00:00 2001
+From: tx2nx <tx2nx@local>
+Date: Mon, 14 Dec 2026 02:57:06 +0100
+Subject: [PATCH 14/18] nvmap: handles as fds (Nano jp5 0003)
+
+JetPack 4 user space maps nvmap handles as file descriptors
+(PosixMemMap mmap failed, EBADF, on every engine). R32 nvmap returned
+handles as fds; R35 builds without NVMAP_CONFIG_HANDLE_AS_FD. Taken
+unchanged from the Nano project, including its tegra210 match.
+---
+ nvidia/drivers/video/tegra/nvmap/Makefile.memory.configs | 2 +-
+ nvidia/drivers/video/tegra/nvmap/nvmap_init.c            | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/nvidia/drivers/video/tegra/nvmap/Makefile.memory.configs b/nvidia/drivers/video/tegra/nvmap/Makefile.memory.configs
+index 2eb230b0b..9f7901d20 100644
+--- a/nvidia/drivers/video/tegra/nvmap/Makefile.memory.configs
++++ b/nvidia/drivers/video/tegra/nvmap/Makefile.memory.configs
+@@ -114,7 +114,7 @@ NVMAP_CONFIG_DEBUG_MAPS := n
+ # This is fallback option to support handle as FD
+ # To support handle as ID, set this to n
+ # This config is useful to debug issue if its due to handle as ID or FD
+-NVMAP_CONFIG_HANDLE_AS_FD := n
++NVMAP_CONFIG_HANDLE_AS_FD := y
+ 
+ # Config for kstable/OOT kernel
+ # This is useful when any kstable/OOT specific checks are needed
+diff --git a/nvidia/drivers/video/tegra/nvmap/nvmap_init.c b/nvidia/drivers/video/tegra/nvmap/nvmap_init.c
+index f5279723d..2b1628654 100644
+--- a/nvidia/drivers/video/tegra/nvmap/nvmap_init.c
++++ b/nvidia/drivers/video/tegra/nvmap/nvmap_init.c
+@@ -935,7 +935,8 @@ static int __init nvmap_init_driver(void)
+ 		goto fail;
+ 
+ #ifdef NVMAP_LOADABLE_MODULE
+-	if (!(of_machine_is_compatible("nvidia,tegra186") ||
++	if (!(of_machine_is_compatible("nvidia,tegra210") ||
++	    of_machine_is_compatible("nvidia,tegra186") ||
+ 	    of_machine_is_compatible("nvidia,tegra194") ||
+ 	    of_machine_is_compatible("nvidia,tegra234") ||
+ 	    of_machine_is_compatible("nvidia,tegra239") ||
