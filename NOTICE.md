@@ -22,10 +22,18 @@ and NVIDIA's stock L4T R32.7 Jetson-IO 40-pin overlay for the P3636/P3509 boards
 - Ubuntu 20.04's X server 1.20.13 and its libinput driver (MIT/X11 licences), taken from NVIDIA's
   JetPack 5.1.7 sample root file system.
 
-Patches 0012–0014 (nvmap/nvhost/sync_file for JetPack 4 user space) come from the author's
-Jetson Nano Ubuntu 26.04 port, which builds on
-[jetson-nano-ubuntu-26](https://github.com/igsova/jetson-nano-ubuntu-26) (MIT; kernel patches
-GPL-2.0-only); they are adapted to Tegra186 where needed.
+## Patches taken from jetson-nano-ubuntu-26
+
+Three kernel patches here are based on patches from the public repository
+[igsova/jetson-nano-ubuntu-26](https://github.com/igsova/jetson-nano-ubuntu-26) (Copyright (c) 2026 igsova;
+repository MIT, kernel patches GPL-2.0-only):
+
+- 0012 = its `patches/jp5` 0023–0026 (nvmap R32 rw-handle requests, nvhost R32 fence names, sync_file
+  requests of JetPack 4 user space), unchanged;
+- 0013 = its 0029 (VIC FCE microcode setup), extended here for the Tegra186 VIC power-on;
+- 0014 = its 0003 (nvmap handles as file descriptors), unchanged.
+
+Everything else in this repository was written for this project.
 
 NVIDIA, Jetson and CUDA are trademarks of NVIDIA Corporation. Ubuntu is a trademark of Canonical Ltd.
 Auvidea is a trademark of Auvidea GmbH. This project is independent and not affiliated with or

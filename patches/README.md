@@ -16,9 +16,9 @@ Base: [OE4T linux-tegra-5.10](https://github.com/OE4T/linux-tegra-5.10) commit
 | 0009 | nvgpu: take host1x via `nvidia,host1x` (no syncpoint shim on Tegra186) |
 | 0010 | nvgpu: railgating and ELPG back on, with host1x syncpoints in place |
 | 0011 | nvhost: Tegra186 VIC, NVENC, NVDEC and NVJPG clients |
-| 0012 | nvmap/nvhost/sync_file: JetPack 4 user-space requests (from the Nano port) |
-| 0013 | nvhost: VIC FCE setup and Tegra186 VIC power-on |
-| 0014 | nvmap: handles as file descriptors (from the Nano port) |
+| 0012 | nvmap/nvhost/sync_file: JetPack 4 user-space requests (from igsova/jetson-nano-ubuntu-26 0023–0026, see NOTICE) |
+| 0013 | nvhost: VIC FCE setup (based on igsova/jetson-nano-ubuntu-26 0029) and Tegra186 VIC power-on |
+| 0014 | nvmap: handles as file descriptors (from igsova/jetson-nano-ubuntu-26 0003, see NOTICE) |
 | 0015 | nvhost: Tegra186 stream IDs — use the device's only IOMMU ID for any VM id (engine hangs otherwise) |
 | 0016 | PCI tegra: clear AFI sideband messages on Tegra186, as R32 does (interrupt storm otherwise) |
 | 0017 | tegradc: on eMMC boot, defer until the DDC I2C adapter exists |
