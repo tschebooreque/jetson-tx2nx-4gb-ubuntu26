@@ -15,6 +15,7 @@
 - **cpu and aux thermal zones** return EINVAL.
 - **Keep `quiet` on the kernel command line.** Without it every kernel message goes synchronously to the
   115200-baud UART console and the kernel phase takes ~50 s instead of ~3 s.
-- **GPU device-memory copies are ~7 % slower than on stock 18.04** (same 1600 MHz EMC); probably the memory-controller
-  latency/PTSA settings that are skipped (the 'before MC init' warnings).
+- **GPU device-memory copies are ~7 % slower than on stock 18.04** (same 1600 MHz EMC); the GPU runs without the SMMU, so nvgpu
+  disables 64K big pages. Putting it behind the SMMU (as stock) makes the PMU secure boot (LSF) fail; it needs a port
+  of R32's gp10b SMMU/ACR handling. Programming the memory-controller latency settings was tried and made no difference.
 - **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.
