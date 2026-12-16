@@ -22,3 +22,19 @@ nvcc (11.4 / 10.2). Best of 3 runs (GPU: after warm-up). Scripts: bench/ (run.sh
 | CPU<->GPU copy, pinned (GB/s) | 21.2 | 18.2 | +16 % |
 | deviceQuery | PASS (CUDA 11.4) | PASS (CUDA 10.2) | |
 | Disk | eMMC: read ~240 MB/s, write 53–80 MB/s | NVMe: read ~750, write ~550 MB/s | different media, not comparable |
+
+## glmark2 (800x600, vsync off, 3 runs each, 26.04 pinned to the A57 cores like stock's isolcpus)
+
+| | Ubuntu 26.04 (glmark2 2023.01) | L4T R32.7.6 / 18.04 (glmark2 2014.03) |
+|---|---|---|
+| glmark2 | 4007 / 3848 / 3893, mean 3916 | 4325 / 4358 / 4365, mean 4349 |
+| glmark2-es2 | 3465 / 3557 / 3696, mean 3573 | 4341 / 4356 / 4325, mean 4341 |
+
+GPU-bound scenes (terrain, buffer, desktop, effect2d, jellyfish, shadow, ideas) are equal or 2-6 % faster on 26.04;
+the difference is in scenes at 5000-7000 fps, where per-frame driver and X server overhead dominates. With the monitor
+blanked (DPMS off) NVIDIA's driver presents at 1 frame per second, so wake the screen before benchmarking.
+
+## Long stress (CPU on all six cores + GPU)
+
+Stock 18.04: 3 h clean. 26.04: kernel panic within minutes with Denver at 2035 MHz; clean for 2.5 h at 1420.8 MHz and
+1.5 h at 1804.8 MHz (the shipped cap, see known issues).
