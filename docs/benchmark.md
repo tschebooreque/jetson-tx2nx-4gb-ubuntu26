@@ -36,5 +36,5 @@ blanked (DPMS off) NVIDIA's driver presents at 1 frame per second, so wake the s
 
 ## Long stress (CPU on all six cores + GPU)
 
-Stock 18.04: 3 h clean. 26.04: kernel panic within minutes with Denver at 2035 MHz; clean for 2.5 h at 1420.8 MHz and
-1.5 h at 1804.8 MHz (the shipped cap, see known issues).
+Stock 18.04: 3 h clean. 26.04 before patch 0019: kernel panic within minutes with Denver at 2035 MHz (and at idle after
+hours). 26.04 with patch 0019, Denver at 2035 MHz: 3 h clean, 9381 GPU runs without error (see known issues).

@@ -20,10 +20,14 @@
   of R32's gp10b SMMU/ACR handling. Programming the memory-controller latency settings was tried and made no difference.
 - **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.
 
-## Denver cores capped at 1.8 GHz
+## Fixed: SError panics caused by the Denver cluster idle state
 
-Under sustained full load on all six CPUs plus the GPU, the kernel panicked ("Asynchronous SError Interrupt") within
-minutes when the two Denver cores ran at 2035 MHz; stock L4T R32 runs the same load at 2035 MHz for hours. Temperature,
-power supply, CPU voltage, EDP and the cpufreq register path were ruled out; the cause is still open. At 1804.8 MHz
-(1.5 h) and 1420.8 MHz (2.5 h) the same load ran clean, so `scripts/setup/denver-cap.sh` sets
-`CPU_DENVER MAX_FREQ 1804800` in nvpmodel's MAXN mode. The A57 cores keep 2035 MHz.
+Earlier builds died with "Asynchronous SError Interrupt" (code 0xbf40c000) on all four A57 cores at once: under full
+CPU+GPU load within minutes with the Denver cores at 2035 MHz, and at idle after hours, also with Denver capped at
+1.8 GHz. With the Denver cores offline the same load ran 3 h clean. Stock L4T R32 tells the MCE the deepest cluster idle
+state it may use (cluster railgate CC7 is disabled in its device tree) and re-sends the Denver frequency request after a
+core power-down; the 5.10 kernel did neither, and the MCE counters showed the Denver cluster in CC7. Patch 0019 sets the
+cluster C-state on every CPU (`tegra186_cpufreq.cluster_cstate`, default 1 = CC1 clock gate) and restores the request.
+With it: 3 h full load at 2035 MHz on all six cores clean, and 4 h idle clean (the old kernel reset after 1.5 h). Check with
+`sudo cat /sys/kernel/debug/tegra_mce/cstats` (D15_CC7_ENTRIES must stay 0). `scripts/setup/denver-cap.sh` is no longer
+needed; it stays as a fallback.
