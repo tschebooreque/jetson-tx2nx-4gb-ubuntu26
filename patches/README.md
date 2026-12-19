@@ -23,7 +23,8 @@ Base: [OE4T linux-tegra-5.10](https://github.com/OE4T/linux-tegra-5.10) commit
 | 0016 | PCI tegra: clear AFI sideband messages on Tegra186, as R32 does (interrupt storm otherwise) |
 | 0017 | tegradc: on eMMC boot, defer until the DDC I2C adapter exists |
 | 0018 | cpufreq tegra186: one policy per cluster so Denver and A57 limits work |
-| 0019 | cpufreq tegra186: deepest cluster C-state to the MCE (CC1) and Denver request restore; fixes the SError panics |
+| 0019 | cpufreq tegra186: deepest cluster C-state to the MCE (CC1) and Denver request restore; makes the SError panics rare |
+| 0020 | arm64 SError hooks and Tegra186 machine-check handlers (from R32): name the source of an SError before the panic |
 
 0005 and 0007 are kept in the history because later patches build on them; the end state has
 railgating and ELPG enabled.

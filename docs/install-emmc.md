@@ -51,6 +51,17 @@ copies `/u26` into the eMMC APP partition and adds an extlinux label `u26` witho
 Boot it from the U-Boot menu on the serial console; when it works, make it DEFAULT. The later
 `install-*.sh` scripts show how each new kernel/DTB was added as a new label (after a kexec test).
 
+The current kernel and device tree are added with a one-shot test boot (build the DTB with
+`dtc -I dts -O dtb -o tx2nx-u26-emmc-hdr40-p1-serr-sram.dtb dts/tx2nx-u26-emmc-k13.dts`):
+
+```sh
+sudo bash scripts/emmc/install-k13.sh oneshot Image-5.10-tx2nx-k13 tx2nx-u26-emmc-hdr40-p1-serr-sram.dtb
+sudo reboot        # boots u26k13 once; a service puts DEFAULT u26k12 back early in that boot
+sudo bash scripts/emmc/install-k13.sh confirm      # after checking it: DEFAULT u26k13 for good
+```
+
+A crash during the test boot lands in the previous kernel on the next boot. `install-k12.sh` is the step before it.
+
 ## 5. Desktop and tools (on the board, in 26.04)
 
 See the order in `scripts/setup/`:

@@ -1,0 +1,220 @@
+From: tx2nx <tx2nx@local>
+Subject: [PATCH] arm64: SError hooks and Tegra186 MCA handlers
+
+Port of the L4T R32 SError hook (arm64 traps) and the Tegra186 MCA/ECC/bridge
+handlers (denver_mca, ari_mca, bridge_mca, tegra18_a57_serr, tegra18_serr).
+On an SError the kernel prints the machine-check source and address before the
+panic. They named the SYSRAM read (GSC check) behind the SError panics.
+---
+diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
+index a0a6fede6..081fdb60a 100644
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -1970,6 +1970,12 @@ config ARCH_ENABLE_THP_MIGRATION
+ 	def_bool y
+ 	depends on TRANSPARENT_HUGEPAGE
+ 
++config SERROR_HANDLER
++	bool "Platform specific SError handler support"
++	help
++	  Call platform SError hooks (NVIDIA Tegra186 MCA/ECC/bridge handlers from
++	  L4T R32) before the arm64 SError panic, so the failing unit is logged.
++
+ menu "Power management options"
+ 
+ source "kernel/power/Kconfig"
+diff --git a/arch/arm64/include/asm/traps.h b/arch/arm64/include/asm/traps.h
+index ca8f19956..1b5bc6103 100644
+--- a/arch/arm64/include/asm/traps.h
++++ b/arch/arm64/include/asm/traps.h
+@@ -99,4 +99,13 @@ static inline u32 arm64_ras_serror_get_severity(u32 esr)
+ 
+ bool arm64_is_fatal_ras_serror(struct pt_regs *regs, unsigned int esr);
+ void __noreturn arm64_serror_panic(struct pt_regs *regs, u32 esr);
++#ifdef CONFIG_SERROR_HANDLER
++struct serr_hook {
++	struct list_head node;
++	int (*fn)(struct pt_regs *regs, int reason, unsigned int esr, void *priv);
++	void *priv;
++};
++void register_serr_hook(struct serr_hook *hook);
++void unregister_serr_hook(struct serr_hook *hook);
++#endif
+ #endif
+diff --git a/arch/arm64/kernel/traps.c b/arch/arm64/kernel/traps.c
+index 10a58017d..26bb7a621 100644
+--- a/arch/arm64/kernel/traps.c
++++ b/arch/arm64/kernel/traps.c
+@@ -859,9 +859,54 @@ bool arm64_is_fatal_ras_serror(struct pt_regs *regs, unsigned int esr)
+ 	}
+ }
+ 
++#ifdef CONFIG_SERROR_HANDLER
++static LIST_HEAD(serr_hook);
++static DEFINE_RAW_SPINLOCK(serr_lock);
++
++void register_serr_hook(struct serr_hook *hook)
++{
++	unsigned long flags;
++
++	raw_spin_lock_irqsave(&serr_lock, flags);
++	list_add(&hook->node, &serr_hook);
++	raw_spin_unlock_irqrestore(&serr_lock, flags);
++}
++EXPORT_SYMBOL(register_serr_hook);
++
++void unregister_serr_hook(struct serr_hook *hook)
++{
++	unsigned long flags;
++
++	raw_spin_lock_irqsave(&serr_lock, flags);
++	list_del(&hook->node);
++	raw_spin_unlock_irqrestore(&serr_lock, flags);
++}
++EXPORT_SYMBOL(unregister_serr_hook);
++
++/* L4T R32 handle_serr: let the Tegra MCA/ECC/bridge handlers log the source first. */
++static void call_serr_hooks(struct pt_regs *regs, unsigned int esr)
++{
++	struct serr_hook *hook;
++	unsigned long flags;
++	int claimed = 0;
++
++	pr_crit("CPU%d: SError detected, mpidr=%llx, esr=%x\n", raw_smp_processor_id(),
++		read_cpuid_mpidr(), esr);
++	raw_spin_lock_irqsave(&serr_lock, flags);
++	list_for_each_entry(hook, &serr_hook, node)
++		if (!hook->fn(regs, 3, esr, hook->priv))
++			claimed++;
++	raw_spin_unlock_irqrestore(&serr_lock, flags);
++	pr_crit("CPU%d: SError hooks claimed: %d\n", raw_smp_processor_id(), claimed);
++}
++#endif
++
+ asmlinkage void noinstr do_serror(struct pt_regs *regs, unsigned int esr)
+ {
+ 	arm64_enter_nmi(regs);
++#ifdef CONFIG_SERROR_HANDLER
++	call_serr_hooks(regs, esr);
++#endif
+ 
+ 	/* non-RAS errors are not containable */
+ 	if (!arm64_is_ras_serror(esr) || arm64_is_fatal_ras_serror(regs, esr))
+diff --git a/include/linux/ioport.h b/include/linux/ioport.h
+index f9bf374f9..2cefe757a 100644
+--- a/include/linux/ioport.h
++++ b/include/linux/ioport.h
+@@ -195,6 +195,8 @@ extern int insert_resource(struct resource *parent, struct resource *new);
+ extern void insert_resource_expand_to_fit(struct resource *root, struct resource *new);
+ extern int remove_resource(struct resource *old);
+ extern void arch_remove_reservations(struct resource *avail);
++/* L4T: deepest resource of the tree that contains addr; lockless, for error reporting */
++extern struct resource *locate_resource(struct resource *root, resource_size_t addr);
+ extern int allocate_resource(struct resource *root, struct resource *new,
+ 			     resource_size_t size, resource_size_t min,
+ 			     resource_size_t max, resource_size_t align,
+diff --git a/kernel/resource.c b/kernel/resource.c
+index 100253d49..e3687c911 100644
+--- a/kernel/resource.c
++++ b/kernel/resource.c
+@@ -707,6 +707,22 @@ static int reallocate_resource(struct resource *root, struct resource *old,
+ }
+ 
+ 
++struct resource *locate_resource(struct resource *root, resource_size_t addr)
++{
++	struct resource *res = root->child, *found = NULL;
++
++	while (res) {
++		if (addr >= res->start && addr <= res->end) {
++			found = res;
++			res = res->child;
++		} else {
++			res = res->sibling;
++		}
++	}
++	return found;
++}
++EXPORT_SYMBOL(locate_resource);
++
+ /**
+  * allocate_resource - allocate empty slot in the resource tree given range & alignment.
+  * 	The resource will be reallocated with a new size if it was already allocated
+diff --git a/nvidia/drivers/platform/tegra/Kconfig b/nvidia/drivers/platform/tegra/Kconfig
+index 78a025e7c..9caf92171 100644
+--- a/nvidia/drivers/platform/tegra/Kconfig
++++ b/nvidia/drivers/platform/tegra/Kconfig
+@@ -39,7 +39,7 @@ config TEGRA_A57_SERR
+ 
+ config TEGRA_18X_SERROR
+         tristate "Tegra18 SError handler"
+-        depends on ARCH_TEGRA_18x_SOC
++        depends on ARCH_TEGRA_18x_SOC || ARCH_TEGRA_186_SOC
+         select DENVER_MCA
+ 	select TEGRA_ARI_MCA
+ 	select TEGRA_BRIDGE_MCA
+diff --git a/nvidia/drivers/platform/tegra/ari_mca.c b/nvidia/drivers/platform/tegra/ari_mca.c
+index 74f0e3491..ae61cb6be 100644
+--- a/nvidia/drivers/platform/tegra/ari_mca.c
++++ b/nvidia/drivers/platform/tegra/ari_mca.c
+@@ -14,6 +14,8 @@
+ #include <asm/cpu.h>
+ #include <asm/cputype.h>
+ #include <asm/smp_plat.h>
++#include <linux/sched.h>
++#include <asm/cpufeature.h>
+ #include <asm/traps.h>
+ #include <linux/debugfs.h>
+ #include <linux/cpu.h>
+diff --git a/nvidia/drivers/platform/tegra/bridge_mca.c b/nvidia/drivers/platform/tegra/bridge_mca.c
+index 50c8e0d3b..022835060 100644
+--- a/nvidia/drivers/platform/tegra/bridge_mca.c
++++ b/nvidia/drivers/platform/tegra/bridge_mca.c
+@@ -11,6 +11,8 @@
+  * more details.
+  */
+ 
++#include <linux/sched.h>
++#include <asm/cpufeature.h>
+ #include <asm/traps.h>
+ #include <linux/clk.h>
+ #include <linux/debugfs.h>
+diff --git a/nvidia/drivers/platform/tegra/denver_mca.c b/nvidia/drivers/platform/tegra/denver_mca.c
+index f6b9057ef..984bc510d 100644
+--- a/nvidia/drivers/platform/tegra/denver_mca.c
++++ b/nvidia/drivers/platform/tegra/denver_mca.c
+@@ -14,6 +14,8 @@
+ #include <asm/cpu.h>
+ #include <asm/cputype.h>
+ #include <asm/smp_plat.h>
++#include <linux/sched.h>
++#include <asm/cpufeature.h>
+ #include <asm/traps.h>
+ #include <linux/debugfs.h>
+ #include <linux/cpu.h>
+diff --git a/nvidia/drivers/platform/tegra/tegra18_a57_serr.c b/nvidia/drivers/platform/tegra/tegra18_a57_serr.c
+index 1bb35d2b9..aba8cb198 100644
+--- a/nvidia/drivers/platform/tegra/tegra18_a57_serr.c
++++ b/nvidia/drivers/platform/tegra/tegra18_a57_serr.c
+@@ -11,6 +11,8 @@
+  * more details.
+  */
+ 
++#include <linux/sched.h>
++#include <asm/cpufeature.h>
+ #include <asm/traps.h>
+ #include <linux/debugfs.h>
+ #include <linux/cpu_pm.h>
+diff --git a/nvidia/drivers/platform/tegra/tegra18_serr.c b/nvidia/drivers/platform/tegra/tegra18_serr.c
+index 72e78b078..3883e52ef 100644
+--- a/nvidia/drivers/platform/tegra/tegra18_serr.c
++++ b/nvidia/drivers/platform/tegra/tegra18_serr.c
+@@ -11,6 +11,8 @@
+  * more details.
+  */
+ 
++#include <linux/sched.h>
++#include <asm/cpufeature.h>
+ #include <asm/traps.h>
+ #include <linux/debugfs.h>
+ #include <linux/debugfs.h>

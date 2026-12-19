@@ -1,0 +1,3578 @@
+/dts-v1/;
+
+/ {
+	compatible = "nvidia,p3509-0000+p3636-0001", "nvidia,tegra186";
+	interrupt-parent = <0x01>;
+	#address-cells = <0x02>;
+	#size-cells = <0x02>;
+	model = "NVIDIA Jetson TX2 NX Developer Kit";
+
+	pinmux@2430000 {
+		pinctrl-names = "default";
+		pinctrl-0 = <0x40010>;
+		status = "okay";
+		reg = <0x00 0x2430000 0x00 0x15000 0x00 0xc300000 0x00 0x4000>;
+		compatible = "nvidia,tegra186-pinmux";
+
+		exp-header-pinmux {
+			phandle = <0x40010>;
+
+			hdr40-pin7 {
+				nvidia,pins = "aud_mclk_pj4";
+				nvidia,function = "aud";
+				nvidia,pin-group = "aud_mclk";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin11 {
+				nvidia,pins = "uart3_rts_pw4";
+				nvidia,function = "uartc";
+				nvidia,pin-group = "uartc-cts/rts";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin12 {
+				nvidia,pins = "dap1_sclk_pj0";
+				nvidia,function = "i2s1";
+				nvidia,pin-label = "i2s1_sclk";
+				nvidia,pull = <0x00>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin13 {
+				nvidia,pins = "gpio_sen1_pv1";
+				nvidia,function = "spi2";
+				nvidia,pin-label = "spi2_sck";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin18 {
+				nvidia,pins = "gpio_sen4_pv4";
+				nvidia,function = "spi2";
+				nvidia,pin-label = "spi2_cs0";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin19 {
+				nvidia,pins = "gpio_wan7_ph2";
+				nvidia,function = "spi1";
+				nvidia,pin-label = "spi1_dout";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin21 {
+				nvidia,pins = "gpio_wan6_ph1";
+				nvidia,function = "spi1";
+				nvidia,pin-label = "spi1_din";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin22 {
+				nvidia,pins = "gpio_sen2_pv2";
+				nvidia,function = "spi2";
+				nvidia,pin-label = "spi2_din";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin23 {
+				nvidia,pins = "gpio_wan5_ph0";
+				nvidia,function = "spi1";
+				nvidia,pin-label = "spi1_sck";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin24 {
+				nvidia,pins = "gpio_wan8_ph3";
+				nvidia,function = "spi1";
+				nvidia,pin-label = "spi1_cs0";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin29 {
+				nvidia,pins = "gpio_cam2_pn1";
+				nvidia,function = "extperiph3";
+				nvidia,pin-group = "extperiph3_clk";
+				nvidia,pull = <0x02>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin31 {
+				nvidia,pins = "touch_clk_pee2";
+				nvidia,function = "touch";
+				nvidia,pin-group = "touch_clk";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin32 {
+				nvidia,pins = "gpio_dis0_pu0";
+				nvidia,function = "gp";
+				nvidia,pin-group = "pwm1";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin33 {
+				nvidia,pins = "gpio_dis5_pu5";
+				nvidia,function = "gp";
+				nvidia,pin-group = "pwm3";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin35 {
+				nvidia,pins = "dap1_fs_pj3";
+				nvidia,function = "i2s1";
+				nvidia,pin-label = "i2s1_fs";
+				nvidia,pull = <0x00>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin36 {
+				nvidia,pins = "uart3_cts_pw5";
+				nvidia,function = "uartc";
+				nvidia,pin-group = "uartc-cts/rts";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x01>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin37 {
+				nvidia,pins = "gpio_sen3_pv3";
+				nvidia,function = "spi2";
+				nvidia,pin-label = "spi2_dout";
+				nvidia,pull = <0x01>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin38 {
+				nvidia,pins = "dap1_din_pj2";
+				nvidia,function = "i2s1";
+				nvidia,pin-label = "i2s1_din";
+				nvidia,pull = <0x00>;
+				nvidia,tristate = <0x01>;
+				nvidia,enable-input = <0x01>;
+				nvidia,lpdr = <0x00>;
+			};
+
+			hdr40-pin40 {
+				nvidia,pins = "dap1_dout_pj1";
+				nvidia,function = "i2s1";
+				nvidia,pin-label = "i2s1_dout";
+				nvidia,pull = <0x00>;
+				nvidia,tristate = <0x00>;
+				nvidia,enable-input = <0x00>;
+				nvidia,lpdr = <0x00>;
+			};
+		};
+	};
+
+	reserved-memory {
+		#address-cells = <0x02>;
+		#size-cells = <0x02>;
+		ranges;
+
+		fb0_carveout {
+			reg = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+			reg-names = "surface", "lut";
+			no-map;
+			phandle = <0x85>;
+		};
+	};
+
+	bwmgr {
+		compatible = "nvidia,bwmgr";
+		clocks = <0x02 0x3a>;
+		clock-names = "emc";
+		nvidia,bpmp = <0x02>;
+		status = "okay";
+	};
+
+	misc@100000 {
+		compatible = "nvidia,tegra186-misc";
+		reg = <0x00 0x100000 0x00 0xf000 0x00 0x10f000 0x00 0x1000>;
+	};
+
+	gpio@2200000 {
+		compatible = "nvidia,tegra186-gpio";
+		reg-names = "security", "gpio";
+		reg = <0x00 0x2200000 0x00 0x10000 0x00 0x2210000 0x00 0x10000>;
+		interrupts = <0x00 0x2f 0x04 0x00 0x32 0x04 0x00 0x35 0x04 0x00 0x38 0x04 0x00 0x3b 0x04 0x00 0xb4 0x04>;
+		#interrupt-cells = <0x02>;
+		interrupt-controller;
+		#gpio-cells = <0x02>;
+		gpio-controller;
+		phandle = <0x1a>;
+	};
+
+	ethernet@2490000 {
+		compatible = "nvidia,tegra186-eqos", "snps,dwc-qos-ethernet-4.10";
+		reg = <0x00 0x2490000 0x00 0x10000>;
+		interrupts = <0x00 0xc2 0x04 0x00 0xc3 0x04 0x00 0xbe 0x04 0x00 0xba 0x04 0x00 0xbf 0x04 0x00 0xbb 0x04 0x00 0xc0 0x04 0x00 0xbc 0x04 0x00 0xc1 0x04 0x00 0xbd 0x04>;
+		clocks = <0x02 0x95 0x02 0xa7 0x02 0xa8 0x02 0xf0 0x02 0xef>;
+		clock-names = "master_bus", "slave_bus", "rx", "tx", "ptp_ref";
+		resets = <0x02 0x45>;
+		reset-names = "eqos";
+		interconnects = <0x03 0x8e 0x04 0x03 0x8f 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x14>;
+		status = "okay";
+		snps,write-requests = <0x01>;
+		snps,read-requests = <0x03>;
+		snps,burst-map = <0x07>;
+		snps,txpbl = <0x20>;
+		snps,rxpbl = <0x08>;
+		phy-reset-gpios = <0x06 0x2e 0x01>;
+		phy-handle = <0x07>;
+		phy-mode = "rgmii-id";
+
+		mdio {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			phy@0 {
+				compatible = "ethernet-phy-ieee802.3-c22";
+				reg = <0x00>;
+				interrupt-parent = <0x06>;
+				interrupts = <0x2f 0x08>;
+				#phy-cells = <0x00>;
+				phandle = <0x07>;
+			};
+		};
+	};
+
+	aconnect@2900000 {
+		compatible = "nvidia,tegra186-aconnect", "nvidia,tegra210-aconnect";
+		clocks = <0x02 0x69 0x02 0x68>;
+		clock-names = "ape", "apb2ape";
+		power-domains = <0x02 0x00>;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges = <0x2900000 0x00 0x2900000 0x200000>;
+		status = "okay";
+
+		ahub@2900800 {
+			compatible = "nvidia,tegra186-ahub";
+			reg = <0x2900800 0x800>;
+			clocks = <0x02 0x57>;
+			clock-names = "ahub";
+			assigned-clocks = <0x02 0x57>;
+			assigned-clock-parents = <0x02 0x10d>;
+			assigned-clock-rates = <0x4dd1e00>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges = <0x2900800 0x2900800 0x11800>;
+			status = "okay";
+			phandle = <0x2008e>;
+
+			i2s@2901000 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901000 0x100>;
+				clocks = <0x02 0x4f 0x02 0x269>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x4f>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S1";
+				status = "okay";
+				phandle = <0x2008f>;
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						reg = <0x00>;
+
+						endpoint {
+							remote-endpoint = <0x20008>;
+							phandle = <0x20035>;
+						};
+					};
+
+					port@1 {
+						reg = <0x01>;
+						phandle = <0x20083>;
+
+						endpoint {
+							dai-format = "i2s";
+							phandle = <0x20090>;
+							remote-endpoint = <0x30003>;
+						};
+					};
+
+					port@2 {
+						reg = <0x02>;
+
+						endpoint {
+							remote-endpoint = <0x20090>;
+							phandle = <0x30003>;
+						};
+					};
+				};
+			};
+
+			i2s@2901100 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901100 0x100>;
+				clocks = <0x02 0x2a 0x02 0x26a>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x2a>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S2";
+				status = "disabled";
+				phandle = <0x20091>;
+			};
+
+			i2s@2901200 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901200 0x100>;
+				clocks = <0x02 0x2b 0x02 0x26b>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x2b>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S3";
+				status = "okay";
+				phandle = <0x20092>;
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						reg = <0x00>;
+
+						endpoint {
+							remote-endpoint = <0x20009>;
+							phandle = <0x20036>;
+						};
+					};
+
+					port@1 {
+						reg = <0x01>;
+						phandle = <0x20084>;
+
+						endpoint {
+							dai-format = "i2s";
+							phandle = <0x20093>;
+							remote-endpoint = <0x30005>;
+						};
+					};
+
+					port@2 {
+						reg = <0x02>;
+
+						endpoint {
+							remote-endpoint = <0x20093>;
+							phandle = <0x30005>;
+						};
+					};
+				};
+			};
+
+			i2s@2901300 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901300 0x100>;
+				clocks = <0x02 0x54 0x02 0x26c>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x54>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S4";
+				status = "disabled";
+				phandle = <0x20094>;
+			};
+
+			i2s@2901400 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901400 0x100>;
+				clocks = <0x02 0x55 0x02 0x26d>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x55>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S5";
+				status = "disabled";
+				phandle = <0x20095>;
+			};
+
+			i2s@2901500 {
+				compatible = "nvidia,tegra186-i2s", "nvidia,tegra210-i2s";
+				reg = <0x2901500 0x100>;
+				clocks = <0x02 0x9a 0x02 0x26e>;
+				clock-names = "i2s", "sync_input";
+				assigned-clocks = <0x02 0x9a>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x177000>;
+				sound-name-prefix = "I2S6";
+				status = "disabled";
+				phandle = <0x20096>;
+			};
+
+			sfc@2902000 {
+				compatible = "nvidia,tegra186-sfc", "nvidia,tegra210-sfc";
+				reg = <0x2902000 0x200>;
+				sound-name-prefix = "SFC1";
+				status = "disabled";
+				phandle = <0x20097>;
+			};
+
+			sfc@2902200 {
+				compatible = "nvidia,tegra186-sfc", "nvidia,tegra210-sfc";
+				reg = <0x2902200 0x200>;
+				sound-name-prefix = "SFC2";
+				status = "disabled";
+				phandle = <0x20098>;
+			};
+
+			sfc@2902400 {
+				compatible = "nvidia,tegra186-sfc", "nvidia,tegra210-sfc";
+				reg = <0x2902400 0x200>;
+				sound-name-prefix = "SFC3";
+				status = "disabled";
+				phandle = <0x20099>;
+			};
+
+			sfc@2902600 {
+				compatible = "nvidia,tegra186-sfc", "nvidia,tegra210-sfc";
+				reg = <0x2902600 0x200>;
+				sound-name-prefix = "SFC4";
+				status = "disabled";
+				phandle = <0x2009a>;
+			};
+
+			amx@2903000 {
+				compatible = "nvidia,tegra186-amx", "nvidia,tegra210-amx";
+				reg = <0x2903000 0x100>;
+				sound-name-prefix = "AMX1";
+				status = "disabled";
+				phandle = <0x2009b>;
+			};
+
+			amx@2903100 {
+				compatible = "nvidia,tegra186-amx", "nvidia,tegra210-amx";
+				reg = <0x2903100 0x100>;
+				sound-name-prefix = "AMX2";
+				status = "disabled";
+				phandle = <0x2009c>;
+			};
+
+			amx@2903200 {
+				compatible = "nvidia,tegra186-amx", "nvidia,tegra210-amx";
+				reg = <0x2903200 0x100>;
+				sound-name-prefix = "AMX3";
+				status = "disabled";
+				phandle = <0x2009d>;
+			};
+
+			amx@2903300 {
+				compatible = "nvidia,tegra186-amx", "nvidia,tegra210-amx";
+				reg = <0x2903300 0x100>;
+				sound-name-prefix = "AMX4";
+				status = "disabled";
+				phandle = <0x2009e>;
+			};
+
+			adx@2903800 {
+				compatible = "nvidia,tegra186-adx", "nvidia,tegra210-adx";
+				reg = <0x2903800 0x100>;
+				sound-name-prefix = "ADX1";
+				status = "disabled";
+				phandle = <0x2009f>;
+			};
+
+			adx@2903900 {
+				compatible = "nvidia,tegra186-adx", "nvidia,tegra210-adx";
+				reg = <0x2903900 0x100>;
+				sound-name-prefix = "ADX2";
+				status = "disabled";
+				phandle = <0x200a0>;
+			};
+
+			adx@2903a00 {
+				compatible = "nvidia,tegra186-adx", "nvidia,tegra210-adx";
+				reg = <0x2903a00 0x100>;
+				sound-name-prefix = "ADX3";
+				status = "disabled";
+				phandle = <0x200a1>;
+			};
+
+			adx@2903b00 {
+				compatible = "nvidia,tegra186-adx", "nvidia,tegra210-adx";
+				reg = <0x2903b00 0x100>;
+				sound-name-prefix = "ADX4";
+				status = "disabled";
+				phandle = <0x200a2>;
+			};
+
+			dmic@2904000 {
+				compatible = "nvidia,tegra210-dmic";
+				reg = <0x2904000 0x100>;
+				clocks = <0x02 0x7a>;
+				clock-names = "dmic";
+				assigned-clocks = <0x02 0x7a>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x2ee000>;
+				sound-name-prefix = "DMIC1";
+				status = "okay";
+				phandle = <0x200a3>;
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						reg = <0x00>;
+
+						endpoint {
+							remote-endpoint = <0x2000a>;
+							phandle = <0x20037>;
+						};
+					};
+
+					port@1 {
+						reg = <0x01>;
+						phandle = <0x20085>;
+
+						endpoint {
+							phandle = <0x200a4>;
+							remote-endpoint = <0x30007>;
+						};
+					};
+
+					port@2 {
+						reg = <0x02>;
+
+						endpoint {
+							remote-endpoint = <0x200a4>;
+							phandle = <0x30007>;
+						};
+					};
+				};
+			};
+
+			dmic@2904100 {
+				compatible = "nvidia,tegra210-dmic";
+				reg = <0x2904100 0x100>;
+				clocks = <0x02 0x7b>;
+				clock-names = "dmic";
+				assigned-clocks = <0x02 0x7b>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x2ee000>;
+				sound-name-prefix = "DMIC2";
+				status = "okay";
+				phandle = <0x200a5>;
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						reg = <0x00>;
+
+						endpoint {
+							remote-endpoint = <0x2000b>;
+							phandle = <0x20038>;
+						};
+					};
+
+					port@1 {
+						reg = <0x01>;
+						phandle = <0x20086>;
+
+						endpoint {
+							phandle = <0x200a6>;
+							remote-endpoint = <0x30009>;
+						};
+					};
+
+					port@2 {
+						reg = <0x02>;
+
+						endpoint {
+							remote-endpoint = <0x200a6>;
+							phandle = <0x30009>;
+						};
+					};
+				};
+			};
+
+			dmic@2904200 {
+				compatible = "nvidia,tegra210-dmic";
+				reg = <0x2904200 0x100>;
+				clocks = <0x02 0x96>;
+				clock-names = "dmic";
+				assigned-clocks = <0x02 0x96>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x2ee000>;
+				sound-name-prefix = "DMIC3";
+				status = "disabled";
+				phandle = <0x200a7>;
+			};
+
+			dmic@2904300 {
+				compatible = "nvidia,tegra210-dmic";
+				reg = <0x2904300 0x100>;
+				clocks = <0x02 0x97>;
+				clock-names = "dmic";
+				assigned-clocks = <0x02 0x97>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0x2ee000>;
+				sound-name-prefix = "DMIC4";
+				status = "disabled";
+				phandle = <0x200a8>;
+			};
+
+			dspk@2905000 {
+				compatible = "nvidia,tegra186-dspk";
+				reg = <0x2905000 0x100>;
+				clocks = <0x02 0x98>;
+				clock-names = "dspk";
+				assigned-clocks = <0x02 0x98>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0xbb8000>;
+				sound-name-prefix = "DSPK1";
+				status = "disabled";
+				phandle = <0x200a9>;
+			};
+
+			dspk@2905100 {
+				compatible = "nvidia,tegra186-dspk";
+				reg = <0x2905100 0x100>;
+				clocks = <0x02 0x99>;
+				clock-names = "dspk";
+				assigned-clocks = <0x02 0x99>;
+				assigned-clock-parents = <0x02 0xf6>;
+				assigned-clock-rates = <0xbb8000>;
+				sound-name-prefix = "DSPK2";
+				status = "disabled";
+				phandle = <0x200aa>;
+			};
+
+			processing-engine@2908000 {
+				compatible = "nvidia,tegra186-ope", "nvidia,tegra210-ope";
+				reg = <0x2908000 0x100>;
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+				ranges;
+				sound-name-prefix = "OPE1";
+				status = "disabled";
+				phandle = <0x200ab>;
+
+				equalizer@2908100 {
+					compatible = "nvidia,tegra186-peq", "nvidia,tegra210-peq";
+					reg = <0x2908100 0x100>;
+				};
+
+				dynamic-range-compressor@2908200 {
+					compatible = "nvidia,tegra186-mbdrc", "nvidia,tegra210-mbdrc";
+					reg = <0x2908200 0x200>;
+				};
+			};
+
+			mvc@290a000 {
+				compatible = "nvidia,tegra186-mvc", "nvidia,tegra210-mvc";
+				reg = <0x290a000 0x200>;
+				sound-name-prefix = "MVC1";
+				status = "disabled";
+				phandle = <0x200ac>;
+			};
+
+			mvc@290a200 {
+				compatible = "nvidia,tegra186-mvc", "nvidia,tegra210-mvc";
+				reg = <0x290a200 0x200>;
+				sound-name-prefix = "MVC2";
+				status = "disabled";
+				phandle = <0x200ad>;
+			};
+
+			amixer@290bb00 {
+				compatible = "nvidia,tegra186-amixer", "nvidia,tegra210-amixer";
+				reg = <0x290bb00 0x800>;
+				sound-name-prefix = "MIXER1";
+				status = "disabled";
+				phandle = <0x200ae>;
+			};
+
+			admaif@290f000 {
+				compatible = "nvidia,tegra186-admaif";
+				reg = <0x290f000 0x1000>;
+				dmas = <0x2000c 0x01 0x2000c 0x01 0x2000c 0x02 0x2000c 0x02 0x2000c 0x03 0x2000c 0x03 0x2000c 0x04 0x2000c 0x04 0x2000c 0x05 0x2000c 0x05 0x2000c 0x06 0x2000c 0x06 0x2000c 0x07 0x2000c 0x07 0x2000c 0x08 0x2000c 0x08 0x2000c 0x09 0x2000c 0x09 0x2000c 0x0a 0x2000c 0x0a 0x2000c 0x0b 0x2000c 0x0b 0x2000c 0x0c 0x2000c 0x0c 0x2000c 0x0d 0x2000c 0x0d 0x2000c 0x0e 0x2000c 0x0e 0x2000c 0x0f 0x2000c 0x0f 0x2000c 0x10 0x2000c 0x10 0x2000c 0x11 0x2000c 0x11 0x2000c 0x12 0x2000c 0x12 0x2000c 0x13 0x2000c 0x13 0x2000c 0x14 0x2000c 0x14>;
+				dma-names = "rx1", "tx1", "rx2", "tx2", "rx3", "tx3", "rx4", "tx4", "rx5", "tx5", "rx6", "tx6", "rx7", "tx7", "rx8", "tx8", "rx9", "tx9", "rx10", "tx10", "rx11", "tx11", "rx12", "tx12", "rx13", "tx13", "rx14", "tx14", "rx15", "tx15", "rx16", "tx16", "rx17", "tx17", "rx18", "tx18", "rx19", "tx19", "rx20", "tx20";
+				status = "okay";
+				phandle = <0x200af>;
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						reg = <0x00>;
+						phandle = <0x2006b>;
+
+						endpoint {
+							remote-endpoint = <0x2000d>;
+							phandle = <0x20021>;
+						};
+					};
+
+					port@1 {
+						reg = <0x01>;
+						phandle = <0x2006c>;
+
+						endpoint {
+							remote-endpoint = <0x2000e>;
+							phandle = <0x20022>;
+						};
+					};
+
+					port@2 {
+						reg = <0x02>;
+						phandle = <0x2006d>;
+
+						endpoint {
+							remote-endpoint = <0x2000f>;
+							phandle = <0x20023>;
+						};
+					};
+
+					port@3 {
+						reg = <0x03>;
+						phandle = <0x2006e>;
+
+						endpoint {
+							remote-endpoint = <0x20010>;
+							phandle = <0x20024>;
+						};
+					};
+
+					port@4 {
+						reg = <0x04>;
+						phandle = <0x2006f>;
+
+						endpoint {
+							remote-endpoint = <0x20011>;
+							phandle = <0x20025>;
+						};
+					};
+
+					port@5 {
+						reg = <0x05>;
+						phandle = <0x20070>;
+
+						endpoint {
+							remote-endpoint = <0x20012>;
+							phandle = <0x20026>;
+						};
+					};
+
+					port@6 {
+						reg = <0x06>;
+						phandle = <0x20071>;
+
+						endpoint {
+							remote-endpoint = <0x20013>;
+							phandle = <0x20027>;
+						};
+					};
+
+					port@7 {
+						reg = <0x07>;
+						phandle = <0x20072>;
+
+						endpoint {
+							remote-endpoint = <0x20014>;
+							phandle = <0x20028>;
+						};
+					};
+
+					port@8 {
+						reg = <0x08>;
+						phandle = <0x20073>;
+
+						endpoint {
+							remote-endpoint = <0x20015>;
+							phandle = <0x20029>;
+						};
+					};
+
+					port@9 {
+						reg = <0x09>;
+						phandle = <0x20074>;
+
+						endpoint {
+							remote-endpoint = <0x20016>;
+							phandle = <0x2002a>;
+						};
+					};
+
+					port@a {
+						reg = <0x0a>;
+						phandle = <0x20075>;
+
+						endpoint {
+							remote-endpoint = <0x20017>;
+							phandle = <0x2002b>;
+						};
+					};
+
+					port@b {
+						reg = <0x0b>;
+						phandle = <0x20076>;
+
+						endpoint {
+							remote-endpoint = <0x20018>;
+							phandle = <0x2002c>;
+						};
+					};
+
+					port@c {
+						reg = <0x0c>;
+						phandle = <0x20077>;
+
+						endpoint {
+							remote-endpoint = <0x20019>;
+							phandle = <0x2002d>;
+						};
+					};
+
+					port@d {
+						reg = <0x0d>;
+						phandle = <0x20078>;
+
+						endpoint {
+							remote-endpoint = <0x2001a>;
+							phandle = <0x2002e>;
+						};
+					};
+
+					port@e {
+						reg = <0x0e>;
+						phandle = <0x20079>;
+
+						endpoint {
+							remote-endpoint = <0x2001b>;
+							phandle = <0x2002f>;
+						};
+					};
+
+					port@f {
+						reg = <0x0f>;
+						phandle = <0x2007a>;
+
+						endpoint {
+							remote-endpoint = <0x2001c>;
+							phandle = <0x20030>;
+						};
+					};
+
+					port@10 {
+						reg = <0x10>;
+						phandle = <0x2007b>;
+
+						endpoint {
+							remote-endpoint = <0x2001d>;
+							phandle = <0x20031>;
+						};
+					};
+
+					port@11 {
+						reg = <0x11>;
+						phandle = <0x2007c>;
+
+						endpoint {
+							remote-endpoint = <0x2001e>;
+							phandle = <0x20032>;
+						};
+					};
+
+					port@12 {
+						reg = <0x12>;
+						phandle = <0x2007d>;
+
+						endpoint {
+							remote-endpoint = <0x2001f>;
+							phandle = <0x20033>;
+						};
+					};
+
+					port@13 {
+						reg = <0x13>;
+						phandle = <0x2007e>;
+
+						endpoint {
+							remote-endpoint = <0x20020>;
+							phandle = <0x20034>;
+						};
+					};
+				};
+			};
+
+			asrc@2910000 {
+				compatible = "nvidia,tegra186-asrc";
+				reg = <0x2910000 0x2000>;
+				sound-name-prefix = "ASRC1";
+				status = "disabled";
+				phandle = <0x200b0>;
+			};
+
+			ports {
+				#address-cells = <0x01>;
+				#size-cells = <0x00>;
+
+				port@0 {
+					reg = <0x00>;
+
+					endpoint {
+						remote-endpoint = <0x20021>;
+						phandle = <0x2000d>;
+					};
+				};
+
+				port@1 {
+					reg = <0x01>;
+
+					endpoint {
+						remote-endpoint = <0x20022>;
+						phandle = <0x2000e>;
+					};
+				};
+
+				port@2 {
+					reg = <0x02>;
+
+					endpoint {
+						remote-endpoint = <0x20023>;
+						phandle = <0x2000f>;
+					};
+				};
+
+				port@3 {
+					reg = <0x03>;
+
+					endpoint {
+						remote-endpoint = <0x20024>;
+						phandle = <0x20010>;
+					};
+				};
+
+				port@4 {
+					reg = <0x04>;
+
+					endpoint {
+						remote-endpoint = <0x20025>;
+						phandle = <0x20011>;
+					};
+				};
+
+				port@5 {
+					reg = <0x05>;
+
+					endpoint {
+						remote-endpoint = <0x20026>;
+						phandle = <0x20012>;
+					};
+				};
+
+				port@6 {
+					reg = <0x06>;
+
+					endpoint {
+						remote-endpoint = <0x20027>;
+						phandle = <0x20013>;
+					};
+				};
+
+				port@7 {
+					reg = <0x07>;
+
+					endpoint {
+						remote-endpoint = <0x20028>;
+						phandle = <0x20014>;
+					};
+				};
+
+				port@8 {
+					reg = <0x08>;
+
+					endpoint {
+						remote-endpoint = <0x20029>;
+						phandle = <0x20015>;
+					};
+				};
+
+				port@9 {
+					reg = <0x09>;
+
+					endpoint {
+						remote-endpoint = <0x2002a>;
+						phandle = <0x20016>;
+					};
+				};
+
+				port@a {
+					reg = <0x0a>;
+
+					endpoint {
+						remote-endpoint = <0x2002b>;
+						phandle = <0x20017>;
+					};
+				};
+
+				port@b {
+					reg = <0x0b>;
+
+					endpoint {
+						remote-endpoint = <0x2002c>;
+						phandle = <0x20018>;
+					};
+				};
+
+				port@c {
+					reg = <0x0c>;
+
+					endpoint {
+						remote-endpoint = <0x2002d>;
+						phandle = <0x20019>;
+					};
+				};
+
+				port@d {
+					reg = <0x0d>;
+
+					endpoint {
+						remote-endpoint = <0x2002e>;
+						phandle = <0x2001a>;
+					};
+				};
+
+				port@e {
+					reg = <0x0e>;
+
+					endpoint {
+						remote-endpoint = <0x2002f>;
+						phandle = <0x2001b>;
+					};
+				};
+
+				port@f {
+					reg = <0x0f>;
+
+					endpoint {
+						remote-endpoint = <0x20030>;
+						phandle = <0x2001c>;
+					};
+				};
+
+				port@10 {
+					reg = <0x10>;
+
+					endpoint {
+						remote-endpoint = <0x20031>;
+						phandle = <0x2001d>;
+					};
+				};
+
+				port@11 {
+					reg = <0x11>;
+
+					endpoint {
+						remote-endpoint = <0x20032>;
+						phandle = <0x2001e>;
+					};
+				};
+
+				port@12 {
+					reg = <0x12>;
+
+					endpoint {
+						remote-endpoint = <0x20033>;
+						phandle = <0x2001f>;
+					};
+				};
+
+				port@13 {
+					reg = <0x13>;
+
+					endpoint {
+						remote-endpoint = <0x20034>;
+						phandle = <0x20020>;
+					};
+				};
+
+				port@14 {
+					reg = <0x14>;
+					phandle = <0x2007f>;
+
+					endpoint {
+						remote-endpoint = <0x20035>;
+						phandle = <0x20008>;
+					};
+				};
+
+				port@16 {
+					reg = <0x16>;
+					phandle = <0x20080>;
+
+					endpoint {
+						remote-endpoint = <0x20036>;
+						phandle = <0x20009>;
+					};
+				};
+
+				port@1a {
+					reg = <0x1a>;
+					phandle = <0x20081>;
+
+					endpoint {
+						remote-endpoint = <0x20037>;
+						phandle = <0x2000a>;
+					};
+				};
+
+				port@1b {
+					reg = <0x1b>;
+					phandle = <0x20082>;
+
+					endpoint {
+						remote-endpoint = <0x20038>;
+						phandle = <0x2000b>;
+					};
+				};
+			};
+		};
+
+		dma-controller@2930000 {
+			compatible = "nvidia,tegra186-adma";
+			reg = <0x2930000 0x20000 0x29f0000 0x10>;
+			interrupt-parent = <0x20039>;
+			interrupts = <0x00 0x00 0x04 0x00 0x01 0x04 0x00 0x02 0x04 0x00 0x03 0x04 0x00 0x04 0x04 0x00 0x05 0x04 0x00 0x06 0x04 0x00 0x07 0x04 0x00 0x08 0x04 0x00 0x09 0x04 0x00 0x0a 0x04 0x00 0x0b 0x04 0x00 0x0c 0x04 0x00 0x0d 0x04 0x00 0x0e 0x04 0x00 0x0f 0x04 0x00 0x10 0x04 0x00 0x11 0x04 0x00 0x12 0x04 0x00 0x13 0x04 0x00 0x14 0x04 0x00 0x15 0x04 0x00 0x16 0x04 0x00 0x17 0x04 0x00 0x18 0x04 0x00 0x19 0x04 0x00 0x1a 0x04 0x00 0x1b 0x04 0x00 0x1c 0x04 0x00 0x1d 0x04 0x00 0x1e 0x04 0x00 0x1f 0x04>;
+			#dma-cells = <0x01>;
+			clocks = <0x02 0x57>;
+			clock-names = "d_audio";
+			status = "okay";
+			phandle = <0x2000c>;
+		};
+
+		interrupt-controller@2a40000 {
+			compatible = "nvidia,tegra186-agic", "nvidia,tegra210-agic";
+			#interrupt-cells = <0x03>;
+			interrupt-controller;
+			reg = <0x2a41000 0x1000 0x2a42000 0x2000>;
+			interrupts = <0x00 0x91 0xf04>;
+			clocks = <0x02 0x69>;
+			clock-names = "clk";
+			status = "okay";
+			phandle = <0x20039>;
+		};
+	};
+
+	memory-controller@2c00000 {
+		compatible = "nvidia,tegra186-mc";
+		reg = <0x00 0x2c00000 0x00 0xb0000>;
+		interrupts = <0x00 0xdf 0x04>;
+		status = "okay";
+		#interconnect-cells = <0x01>;
+		#address-cells = <0x02>;
+		#size-cells = <0x02>;
+		ranges = <0x00 0x2c00000 0x00 0x2c00000 0x00 0xb0000>;
+		dma-ranges = <0x00 0x00 0x00 0x00 0x100 0x00>;
+		phandle = <0x03>;
+
+		external-memory-controller@2c60000 {
+			compatible = "nvidia,tegra186-emc";
+			reg = <0x00 0x2c60000 0x00 0x50000>;
+			interrupts = <0x00 0xe0 0x04>;
+			clocks = <0x02 0x3a>;
+			clock-names = "emc";
+			#interconnect-cells = <0x00>;
+			nvidia,bpmp = <0x02>;
+			phandle = <0x04>;
+		};
+	};
+
+	serial@3100000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0x3100000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x70 0x04>;
+		clocks = <0x02 0x37>;
+		clock-names = "serial";
+		resets = <0x02 0x2f>;
+		reset-names = "serial";
+		status = "okay";
+		phandle = <0x43>;
+	};
+
+	serial@3110000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0x3110000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x71 0x04>;
+		clocks = <0x02 0x38>;
+		clock-names = "serial";
+		resets = <0x02 0x30>;
+		reset-names = "serial";
+		status = "disabled";
+		phandle = <0x44>;
+	};
+
+	serial@3130000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0x3130000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x73 0x04>;
+		clocks = <0x02 0x4d>;
+		clock-names = "serial";
+		resets = <0x02 0x32>;
+		reset-names = "serial";
+		status = "disabled";
+		phandle = <0x45>;
+	};
+
+	serial@3140000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0x3140000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x74 0x04>;
+		clocks = <0x02 0xc2>;
+		clock-names = "serial";
+		resets = <0x02 0x84>;
+		reset-names = "serial";
+		status = "disabled";
+		phandle = <0x46>;
+	};
+
+	serial@3150000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0x3150000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x75 0x04>;
+		clocks = <0x02 0xc3>;
+		clock-names = "serial";
+		resets = <0x02 0x6f>;
+		reset-names = "serial";
+		status = "disabled";
+		phandle = <0x47>;
+	};
+
+	i2c@3160000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x3160000 0x00 0x10000>;
+		interrupts = <0x00 0x19 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0x2f>;
+		clock-names = "div-clk";
+		resets = <0x02 0x13>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x48>;
+	};
+
+	i2c@3180000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x3180000 0x00 0x10000>;
+		interrupts = <0x00 0x1b 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0x4b>;
+		clock-names = "div-clk";
+		resets = <0x02 0x15>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x49>;
+
+		power-monitor@40 {
+			compatible = "ti,ina3221";
+			reg = <0x40>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			channel@0 {
+				reg = <0x00>;
+				label = "VDD_IN";
+				shunt-resistor-micro-ohms = <0x05>;
+			};
+
+			channel@1 {
+				reg = <0x01>;
+				label = "VDD_CPU_GPU";
+				shunt-resistor-micro-ohms = <0x05>;
+			};
+
+			channel@2 {
+				reg = <0x02>;
+				label = "VDD_SOC";
+				shunt-resistor-micro-ohms;
+			};
+		};
+	};
+
+	i2c@3190000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x3190000 0x00 0x10000>;
+		interrupts = <0x00 0x1c 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0x56>;
+		clock-names = "div-clk";
+		resets = <0x02 0x16>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x2c>;
+	};
+
+	i2c@31a0000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x31a0000 0x00 0x10000>;
+		interrupts = <0x00 0x1d 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0x30>;
+		clock-names = "div-clk";
+		resets = <0x02 0x17>;
+		reset-names = "i2c";
+		status = "disabled";
+		phandle = <0x4a>;
+	};
+
+	i2c@31b0000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x31b0000 0x00 0x10000>;
+		interrupts = <0x00 0x1e 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0x7d>;
+		clock-names = "div-clk";
+		resets = <0x02 0x18>;
+		reset-names = "i2c";
+		status = "disabled";
+		phandle = <0x4b>;
+	};
+
+	i2c@31c0000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x31c0000 0x00 0x10000>;
+		interrupts = <0x00 0x1f 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0xb6>;
+		clock-names = "div-clk";
+		resets = <0x02 0x51>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x4c>;
+	};
+
+	i2c@31e0000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0x31e0000 0x00 0x10000>;
+		interrupts = <0x00 0x21 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0xb7>;
+		clock-names = "div-clk";
+		resets = <0x02 0x53>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x4d>;
+	};
+
+	mmc@3400000 {
+		compatible = "nvidia,tegra186-sdhci";
+		reg = <0x00 0x3400000 0x00 0x10000>;
+		interrupts = <0x00 0x3e 0x04>;
+		clocks = <0x02 0x34 0x02 0x80>;
+		clock-names = "sdhci", "tmclk";
+		resets = <0x02 0x21>;
+		reset-names = "sdhci";
+		interconnects = <0x03 0x60 0x04 0x03 0x64 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x1a>;
+		pinctrl-names = "sdmmc-3v3", "sdmmc-1v8";
+		pinctrl-0 = <0x0e>;
+		pinctrl-1 = <0x0f>;
+		nvidia,pad-autocal-pull-up-offset-3v3-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-3v3-timeout = <0x06>;
+		nvidia,pad-autocal-pull-up-offset-1v8-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-1v8-timeout = <0x07>;
+		nvidia,pad-autocal-pull-up-offset-sdr104 = <0x03>;
+		nvidia,pad-autocal-pull-down-offset-sdr104 = <0x05>;
+		nvidia,default-tap = <0x05>;
+		nvidia,default-trim = <0x0b>;
+		assigned-clocks = <0x02 0x34 0x02 0x10d>;
+		assigned-clock-parents = <0x02 0x10d>;
+		status = "disabled";
+		phandle = <0x4e>;
+	};
+
+	mmc@3420000 {
+		compatible = "nvidia,tegra186-sdhci";
+		reg = <0x00 0x3420000 0x00 0x10000>;
+		interrupts = <0x00 0x3f 0x04>;
+		clocks = <0x02 0x35 0x02 0x80>;
+		clock-names = "sdhci", "tmclk";
+		resets = <0x02 0x22>;
+		reset-names = "sdhci";
+		interconnects = <0x03 0x61 0x04 0x03 0x65 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x19>;
+		pinctrl-names = "sdmmc-3v3", "sdmmc-1v8";
+		pinctrl-0 = <0x10>;
+		pinctrl-1 = <0x11>;
+		nvidia,pad-autocal-pull-up-offset-3v3-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-3v3-timeout = <0x06>;
+		nvidia,pad-autocal-pull-up-offset-1v8-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-1v8-timeout = <0x07>;
+		nvidia,default-tap = <0x05>;
+		nvidia,default-trim = <0x0b>;
+		status = "disabled";
+		phandle = <0x4f>;
+	};
+
+	mmc@3440000 {
+		compatible = "nvidia,tegra186-sdhci";
+		reg = <0x00 0x3440000 0x00 0x10000>;
+		interrupts = <0x00 0x40 0x04>;
+		clocks = <0x02 0x4c 0x02 0x80>;
+		clock-names = "sdhci", "tmclk";
+		resets = <0x02 0x23>;
+		reset-names = "sdhci";
+		interconnects = <0x03 0x62 0x04 0x03 0x66 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x18>;
+		pinctrl-names = "sdmmc-3v3", "sdmmc-1v8";
+		pinctrl-0 = <0x12>;
+		pinctrl-1 = <0x13>;
+		nvidia,pad-autocal-pull-up-offset-1v8 = <0x00>;
+		nvidia,pad-autocal-pull-down-offset-1v8 = <0x7a>;
+		nvidia,pad-autocal-pull-up-offset-3v3-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-3v3-timeout = <0x06>;
+		nvidia,pad-autocal-pull-up-offset-1v8-timeout = <0x07>;
+		nvidia,pad-autocal-pull-down-offset-1v8-timeout = <0x07>;
+		nvidia,default-tap = <0x05>;
+		nvidia,default-trim = <0x0b>;
+		status = "disabled";
+		phandle = <0x50>;
+	};
+
+	mmc@3460000 {
+		max-clk-limit = <0xbaeb900>;
+		compatible = "nvidia,tegra186-sdhci";
+		reg = <0x00 0x3460000 0x00 0x10000>;
+		interrupts = <0x00 0x41 0x04>;
+		clocks = <0x02 0x36 0x02 0x80>;
+		clock-names = "sdhci", "tmclk";
+		assigned-clocks = <0x02 0x36 0x02 0x20c>;
+		assigned-clock-parents = <0x02 0x20c>;
+		resets = <0x02 0x24>;
+		reset-names = "sdhci";
+		interconnects = <0x03 0x63 0x04 0x03 0x67 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x17>;
+		nvidia,pad-autocal-pull-up-offset-hs400 = <0x05>;
+		nvidia,pad-autocal-pull-down-offset-hs400 = <0x05>;
+		nvidia,pad-autocal-pull-up-offset-1v8-timeout = <0x0a>;
+		nvidia,pad-autocal-pull-down-offset-1v8-timeout = <0x0a>;
+		nvidia,pad-autocal-pull-up-offset-3v3-timeout = <0x0a>;
+		nvidia,pad-autocal-pull-down-offset-3v3-timeout = <0x0a>;
+		nvidia,default-tap = <0x09>;
+		nvidia,default-trim = <0x05>;
+		nvidia,dqs-trim = <0x3f>;
+		mmc-hs400-1_8v;
+		supports-cqe;
+		status = "okay";
+		bus-width = <0x08>;
+		non-removable;
+		vqmmc-supply = <0x14>;
+		vmmc-supply = <0x15>;
+		nvidia,min-tap-delay = <0x54>;
+		nvidia,max-tap-delay = <0x88>;
+		nvidia,is-emmc;
+		phandle = <0x51>;
+
+		prod-settings {
+			#prod-cells = <0x03>;
+
+			prod_c_ds {
+				prod = <0x100 0xff0000 0x90000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>;
+			};
+
+			prod_c_hs {
+				prod = <0x100 0xff0000 0x90000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>;
+			};
+
+			prod_c_ddr52 {
+				prod = <0x100 0x1fff0000 0x5090000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000000>;
+			};
+
+			prod_c_hs200 {
+				prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x4000 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000505>;
+			};
+
+			prod_c_hs400 {
+				prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x4000 0x10c 0x3f00 0x3f00 0x1e0 0x0f 0x07 0x1e4 0x20007f7f 0x20000505>;
+			};
+
+			prod_c_hs533 {
+				prod = <0x100 0xff0000 0x90000 0x1c0 0xe000 0x2000 0x1e0 0x0f 0x07 0x1e4 0x20000000 0x20000505>;
+			};
+
+			prod {
+				prod = <0x100 0x1fff002e 0x5090028 0x10c 0x3f00 0x3f00 0x1c0 0xbfc1ff8 0x8000050 0x1c4 0x77 0x00 0x120 0x20001 0x01 0x128 0x43000000 0x00>;
+			};
+		};
+	};
+
+	hda@3510000 {
+		compatible = "nvidia,tegra186-hda", "nvidia,tegra30-hda";
+		reg = <0x00 0x3510000 0x00 0x10000>;
+		interrupts = <0x00 0xa1 0x04>;
+		clocks = <0x02 0x66 0x02 0x62 0x02 0x58>;
+		clock-names = "hda", "hda2hdmi", "hda2codec_2x";
+		resets = <0x02 0x0f 0x02 0x11 0x02 0x10>;
+		reset-names = "hda", "hda2hdmi", "hda2codec_2x";
+		power-domains = <0x02 0x02>;
+		interconnects = <0x03 0x15 0x04 0x03 0x35 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x12>;
+		status = "okay";
+		nvidia,model = "jetson-tx2-hda";
+	};
+
+	padctl@3520000 {
+		compatible = "nvidia,tegra186-xusb-padctl";
+		reg = <0x00 0x3520000 0x00 0x1000 0x00 0x3540000 0x00 0x1000>;
+		reg-names = "padctl", "ao";
+		resets = <0x02 0x37>;
+		reset-names = "padctl";
+		status = "okay";
+		interrupts = <0x00 0xa7 0x04>;
+		avdd-pll-erefeut-supply = <0x16>;
+		avdd-usb-supply = <0x15>;
+		vclamp-usb-supply = <0x17>;
+		vddio-hsic-supply = <0x18>;
+		phandle = <0x1c>;
+
+		pads {
+
+			usb2 {
+				clocks = <0x02 0x87>;
+				clock-names = "trk";
+				status = "okay";
+
+				lanes {
+
+					usb2-0 {
+						status = "okay";
+						#phy-cells = <0x00>;
+						nvidia,function = "xusb";
+						phandle = <0x1d>;
+					};
+
+					usb2-1 {
+						status = "okay";
+						#phy-cells = <0x00>;
+						nvidia,function = "xusb";
+						phandle = <0x1e>;
+					};
+
+					usb2-2 {
+						status = "okay";
+						#phy-cells = <0x00>;
+						nvidia,function = "xusb";
+						phandle = <0x1f>;
+					};
+				};
+			};
+
+			hsic {
+				clocks = <0x02 0x86>;
+				clock-names = "trk";
+				status = "disabled";
+
+				lanes {
+
+					hsic-0 {
+						status = "disabled";
+						#phy-cells = <0x00>;
+					};
+				};
+			};
+
+			usb3 {
+				status = "okay";
+
+				lanes {
+
+					usb3-0 {
+						status = "disabled";
+						#phy-cells = <0x00>;
+					};
+
+					usb3-1 {
+						status = "okay";
+						#phy-cells = <0x00>;
+						nvidia,function = "xusb";
+						phandle = <0x20>;
+					};
+
+					usb3-2 {
+						status = "disabled";
+						#phy-cells = <0x00>;
+					};
+				};
+			};
+		};
+
+		ports {
+
+			usb2-0 {
+				status = "okay";
+				mode = "otg";
+				vbus-supply = <0x19>;
+				usb-role-switch;
+
+				connector {
+					compatible = "gpio-usb-b-connector", "usb-b-connector";
+					label = "micro-USB";
+					type = "micro";
+					vbus-gpios = <0x1a 0x5c 0x01>;
+					id-gpios = <0x1b 0x00 0x00>;
+				};
+			};
+
+			usb2-1 {
+				status = "okay";
+				mode = "host";
+				vbus-supply = <0x19>;
+			};
+
+			usb2-2 {
+				status = "okay";
+				mode = "host";
+				vbus-supply = <0x19>;
+			};
+
+			hsic-0 {
+				status = "disabled";
+			};
+
+			usb3-0 {
+				status = "disabled";
+			};
+
+			usb3-1 {
+				status = "okay";
+				nvidia,usb2-companion = <0x01>;
+				vbus-supply = <0x19>;
+			};
+
+			usb3-2 {
+				status = "disabled";
+			};
+		};
+	};
+
+	usb@3530000 {
+		compatible = "nvidia,tegra186-xusb";
+		reg = <0x00 0x3530000 0x00 0x8000 0x00 0x3538000 0x00 0x1000>;
+		reg-names = "hcd", "fpci";
+		interrupts = <0x00 0xa3 0x04 0x00 0xa4 0x04>;
+		clocks = <0x02 0x71 0x02 0xf4 0x02 0x72 0x02 0xf2 0x02 0x261 0x02 0xf5 0x02 0x215 0x02 0x261 0x02 0x200>;
+		clock-names = "xusb_host", "xusb_falcon_src", "xusb_ss", "xusb_ss_src", "xusb_hs_src", "xusb_fs_src", "pll_u_480m", "clk_m", "pll_e";
+		power-domains = <0x02 0x0f 0x02 0x0d>;
+		power-domain-names = "xusb_host", "xusb_ss";
+		interconnects = <0x03 0x4a 0x04 0x03 0x4b 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x1b>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		status = "okay";
+		nvidia,xusb-padctl = <0x1c>;
+		phys = <0x1d 0x1e 0x1f 0x20>;
+		phy-names = "usb2-0", "usb2-1", "usb2-2", "usb3-1";
+	};
+
+	usb@3550000 {
+		compatible = "nvidia,tegra186-xudc";
+		reg = <0x00 0x3550000 0x00 0x8000 0x00 0x3558000 0x00 0x1000>;
+		reg-names = "base", "fpci";
+		interrupts = <0x00 0xa6 0x04>;
+		clocks = <0x02 0xf3 0x02 0x72 0x02 0xf2 0x02 0xf5>;
+		clock-names = "dev", "ss", "ss_src", "fs_src";
+		iommus = <0x05 0x1c>;
+		power-domains = <0x02 0x0e 0x02 0x0d>;
+		power-domain-names = "dev", "ss";
+		nvidia,xusb-padctl = <0x1c>;
+		status = "okay";
+		phys = <0x1d>;
+		phy-names = "usb2-0";
+	};
+
+	fuse@3820000 {
+		compatible = "nvidia,tegra186-efuse";
+		reg = <0x00 0x3820000 0x00 0x10000>;
+		clocks = <0x02 0x00>;
+		clock-names = "fuse";
+	};
+
+	interrupt-controller@3881000 {
+		compatible = "arm,gic-400";
+		#interrupt-cells = <0x03>;
+		interrupt-controller;
+		reg = <0x00 0x3881000 0x00 0x1000 0x00 0x3882000 0x00 0x2000>;
+		interrupts = <0x01 0x09 0xf04>;
+		interrupt-parent = <0x01>;
+		phandle = <0x01>;
+	};
+
+	cec@3960000 {
+		compatible = "nvidia,tegra186-cec";
+		reg = <0x00 0x3960000 0x00 0x10000>;
+		interrupts = <0x00 0xa2 0x04>;
+		clocks = <0x02 0x5e>;
+		clock-names = "cec";
+		status = "disabled";
+	};
+
+	hsp@3c00000 {
+		compatible = "nvidia,tegra186-hsp";
+		reg = <0x00 0x3c00000 0x00 0xa0000>;
+		interrupts = <0x00 0xb0 0x04>;
+		interrupt-names = "doorbell";
+		#mbox-cells = <0x02>;
+		status = "okay";
+		phandle = <0x2d>;
+	};
+
+	i2c@c240000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0xc240000 0x00 0x10000>;
+		interrupts = <0x00 0x1a 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0xda>;
+		clock-names = "div-clk";
+		resets = <0x02 0x14>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x52>;
+	};
+
+	i2c@c250000 {
+		compatible = "nvidia,tegra186-i2c", "nvidia,tegra210-i2c";
+		reg = <0x00 0xc250000 0x00 0x10000>;
+		interrupts = <0x00 0x20 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		clocks = <0x02 0xdb>;
+		clock-names = "div-clk";
+		resets = <0x02 0x52>;
+		reset-names = "i2c";
+		status = "okay";
+		phandle = <0x53>;
+
+		eeprom@50 {
+			compatible = "atmel,24c02";
+			reg = <0x50>;
+			label = "module";
+			vcc-supply = <0x17>;
+			address-width = <0x08>;
+			pagesize = <0x08>;
+			size = <0x100>;
+			read-only;
+		};
+
+		eeprom@57 {
+			compatible = "atmel,24c02";
+			reg = <0x57>;
+			label = "system";
+			vcc-supply = <0x17>;
+			address-width = <0x08>;
+			pagesize = <0x08>;
+			size = <0x100>;
+			read-only;
+		};
+	};
+
+	serial@c280000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0xc280000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x72 0x04>;
+		clocks = <0x02 0xd7>;
+		clock-names = "serial";
+		resets = <0x02 0x31>;
+		reset-names = "serial";
+		status = "okay";
+		phandle = <0x54>;
+	};
+
+	serial@c290000 {
+		compatible = "nvidia,tegra186-uart", "nvidia,tegra20-uart";
+		reg = <0x00 0xc290000 0x00 0x40>;
+		reg-shift = <0x02>;
+		interrupts = <0x00 0x76 0x04>;
+		clocks = <0x02 0xd8>;
+		clock-names = "serial";
+		resets = <0x02 0x70>;
+		reset-names = "serial";
+		status = "disabled";
+		phandle = <0x55>;
+	};
+
+	rtc@c2a0000 {
+		compatible = "nvidia,tegra186-rtc", "nvidia,tegra20-rtc";
+		reg = <0x00 0xc2a0000 0x00 0x10000>;
+		interrupt-parent = <0x21>;
+		interrupts = <0x49 0x04>;
+		clocks = <0x02 0x260>;
+		clock-names = "rtc";
+		status = "okay";
+		phandle = <0x56>;
+	};
+
+	gpio@c2f0000 {
+		compatible = "nvidia,tegra186-gpio-aon";
+		reg-names = "security", "gpio";
+		reg = <0x00 0xc2f0000 0x00 0x1000 0x00 0xc2f1000 0x00 0x1000>;
+		interrupts = <0x00 0x3c 0x04>;
+		gpio-controller;
+		#gpio-cells = <0x02>;
+		interrupt-controller;
+		#interrupt-cells = <0x02>;
+		phandle = <0x06>;
+	};
+
+	pmc@c360000 {
+		compatible = "nvidia,tegra186-pmc";
+		reg = <0x00 0xc360000 0x00 0x10000 0x00 0xc370000 0x00 0x10000 0x00 0xc380000 0x00 0x10000 0x00 0xc390000 0x00 0x10000>;
+		reg-names = "pmc", "wake", "aotag", "scratch";
+		#interrupt-cells = <0x02>;
+		interrupt-controller;
+		nvidia,invert-interrupt;
+		phandle = <0x21>;
+
+		sdmmc1-3v3 {
+			pins = "sdmmc1-hv";
+			power-source = <0x01>;
+			phandle = <0x0e>;
+		};
+
+		sdmmc1-1v8 {
+			pins = "sdmmc1-hv";
+			power-source = <0x00>;
+			phandle = <0x0f>;
+		};
+
+		sdmmc2-3v3 {
+			pins = "sdmmc2-hv";
+			power-source = <0x01>;
+			phandle = <0x10>;
+		};
+
+		sdmmc2-1v8 {
+			pins = "sdmmc2-hv";
+			power-source = <0x00>;
+			phandle = <0x11>;
+		};
+
+		sdmmc3-3v3 {
+			pins = "sdmmc3-hv";
+			power-source = <0x01>;
+			phandle = <0x12>;
+		};
+
+		sdmmc3-1v8 {
+			pins = "sdmmc3-hv";
+			power-source = <0x00>;
+			phandle = <0x13>;
+		};
+	};
+
+	ccplex@e000000 {
+		compatible = "nvidia,tegra186-ccplex-cluster";
+		reg = <0x00 0xe000000 0x00 0x400000>;
+		nvidia,bpmp = <0x02>;
+	};
+
+	pcie@10003000 {
+		compatible = "nvidia,tegra186-pcie";
+		power-domains = <0x02 0x09>;
+		device_type = "pci";
+		reg = <0x00 0x10003000 0x00 0x800 0x00 0x10003800 0x00 0x800 0x00 0x40000000 0x00 0x10000000>;
+		reg-names = "pads", "afi", "cs";
+		interrupts = <0x00 0x48 0x04 0x00 0x49 0x04>;
+		interrupt-names = "intr", "msi";
+		#interrupt-cells = <0x01>;
+		interrupt-map-mask = <0x00 0x00 0x00 0x00>;
+		interrupt-map = <0x00 0x00 0x00 0x00 0x01 0x00 0x48 0x04>;
+		bus-range = <0x00 0xff>;
+		#address-cells = <0x03>;
+		#size-cells = <0x02>;
+		ranges = <0x2000000 0x00 0x10000000 0x00 0x10000000 0x00 0x1000 0x2000000 0x00 0x10001000 0x00 0x10001000 0x00 0x1000 0x2000000 0x00 0x10004000 0x00 0x10004000 0x00 0x1000 0x1000000 0x00 0x00 0x00 0x50000000 0x00 0x10000 0x2000000 0x00 0x50100000 0x00 0x50100000 0x00 0x7f00000 0x42000000 0x00 0x58000000 0x00 0x58000000 0x00 0x28000000>;
+		clocks = <0x02 0x03 0x02 0x04 0x02 0x200>;
+		clock-names = "pex", "afi", "pll_e";
+		resets = <0x02 0x1d 0x02 0x01 0x02 0x1e>;
+		reset-names = "pex", "afi", "pcie_x";
+		interconnects = <0x03 0x0e 0x04 0x03 0x31 0x04>;
+		interconnect-names = "dma-mem", "write";
+		iommus = <0x05 0x11>;
+		iommu-map = <0x00 0x05 0x11 0x1000>;
+		iommu-map-mask = <0x00>;
+		status = "okay";
+		dvdd-pex-supply = <0x22>;
+		hvdd-pex-pll-supply = <0x17>;
+		hvdd-pex-supply = <0x17>;
+		vddio-pexctl-aud-supply = <0x17>;
+
+		pci@1,0 {
+			device_type = "pci";
+			assigned-addresses = <0x82000800 0x00 0x10000000 0x00 0x1000>;
+			reg = <0x800 0x00 0x00 0x00 0x00>;
+			status = "okay";
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			ranges;
+			nvidia,num-lanes = <0x02>;
+		};
+
+		pci@2,0 {
+			device_type = "pci";
+			assigned-addresses = <0x82001000 0x00 0x10001000 0x00 0x1000>;
+			reg = <0x1000 0x00 0x00 0x00 0x00>;
+			status = "disabled";
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			ranges;
+			nvidia,num-lanes = <0x01>;
+		};
+
+		pci@3,0 {
+			device_type = "pci";
+			assigned-addresses = <0x82001800 0x00 0x10004000 0x00 0x1000>;
+			reg = <0x1800 0x00 0x00 0x00 0x00>;
+			status = "okay";
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			ranges;
+			nvidia,num-lanes = <0x01>;
+		};
+	};
+
+	iommu@12000000 {
+		compatible = "arm,mmu-500";
+		reg = <0x00 0x12000000 0x00 0x800000>;
+		interrupts = <0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04 0x00 0xaa 0x04>;
+		stream-match-mask = <0x7f80>;
+		#global-interrupts = <0x01>;
+		#iommu-cells = <0x01>;
+		phandle = <0x05>;
+	};
+
+	host1x@13e00000 {
+		compatible = "nvidia,tegra186-host1x", "simple-bus";
+		reg = <0x00 0x13e10000 0x00 0x10000 0x00 0x13e00000 0x00 0x10000 0x00 0x13ec0000 0x00 0x40000>;
+		reg-names = "guest", "hypervisor", "actmon";
+		interrupts = <0x00 0x109 0x04 0x00 0x107 0x04>;
+		interrupt-names = "syncpt", "host1x";
+		clocks = <0x02 0x39 0x02 0xc9>;
+		clock-names = "host1x", "actmon";
+		resets = <0x02 0x12>;
+		reset-names = "host1x";
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges = <0x15000000 0x00 0x15000000 0x1000000>;
+		interconnects = <0x03 0x16 0x04>;
+		interconnect-names = "dma-mem";
+		iommus = <0x05 0x01>;
+		phandle = <0x63>;
+		status = "okay";
+
+		dsi@15300000 {
+			compatible = "nvidia,tegra186-dsi";
+			reg = <0x15300000 0x10000>;
+			interrupts = <0x00 0x14 0x04>;
+			clocks = <0x02 0x73 0x02 0x75 0x02 0x206>;
+			clock-names = "dsi", "lp", "parent";
+			resets = <0x02 0x06>;
+			reset-names = "dsi";
+			status = "disabled";
+			power-domains = <0x02 0x02>;
+			phandle = <0x23>;
+		};
+
+		disp_imp_table {
+			status = "okay";
+			num_settings = <0x06>;
+			phandle = <0x86>;
+
+			disp_imp_settings_0 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0xff3bd8>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0xe80800>;
+				nvidia,disp_emc_floor = <0x00 0x27ac4000>;
+				nvidia,disp_min_hubclk = <0x00 0x1550d920>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+
+			disp_imp_settings_1 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0xd4b200>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0xc15c00>;
+				nvidia,disp_emc_floor = <0x00 0x1fa97800>;
+				nvidia,disp_min_hubclk = <0x00 0x1313ba60>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+
+			disp_imp_settings_2 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0xaa2828>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0x9ab000>;
+				nvidia,disp_emc_floor = <0x00 0x13d62000>;
+				nvidia,disp_min_hubclk = <0x00 0x10d69ba0>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+
+			disp_imp_settings_3 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0x7f9dec>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0x740400>;
+				nvidia,disp_emc_floor = <0x00 0x13d62000>;
+				nvidia,disp_min_hubclk = <0x00 0xe997ce0>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+
+			disp_imp_settings_4 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0x5a6568>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0x522d80>;
+				nvidia,disp_emc_floor = <0x00 0xc28cb00>;
+				nvidia,disp_min_hubclk = <0x00 0xc5c5e20>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+
+			disp_imp_settings_5 {
+				nvidia,total_disp_bw_with_catchup = <0x00 0x2fdb2c>;
+				nvidia,total_disp_bw_without_catchup = <0x00 0x2b8180>;
+				nvidia,disp_emc_floor = <0x00 0x6146580>;
+				nvidia,disp_min_hubclk = <0x00 0xa1f3f60>;
+				nvidia,total_win_fetch_slots = [00 01];
+				nvidia,total_cursor_fetch_slots = [00 01];
+				nvidia,imp_win_mapping = [00 01 02 03 04 05];
+				nvidia,win_fetch_meter_slots = <0x10001 0x10001 0x10001>;
+				nvidia,win_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_pipe_meter_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,win_mempool_buffer_entries = <0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331 0x00 0x331>;
+				nvidia,win_thread_groups = [00 01 02 03 04 05];
+				nvidia,imp_head_mapping = [00 01 02];
+				nvidia,cursor_fetch_meter_slots = [00 01 00 01 00 01];
+				nvidia,cursor_dvfs_watermark_values = <0x00 0x00 0x00 0x00 0x00 0x00>;
+				nvidia,cursor_pipe_meter_values = <0x00 0x00 0x00>;
+				nvidia,cursor_mempool_buffer_entries = <0x00 0x10 0x00 0x10 0x00 0x10>;
+			};
+		};
+
+		display-hub@15200000 {
+			compatible = "nvidia,tegra186-display", "simple-bus";
+			reg = <0x15200000 0x40000>;
+			nvidia,valid_heads = <0x01>;
+			nvidia,disp_imp_table = <0x86>;
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges = <0x15200000 0x15200000 0x40000>;
+
+			display@15200000 {
+				disable-seamless = <0x01>;
+				iommu-direct-regions = <0x85>;
+				compatible = "nvidia,tegra186-dc";
+				reg = <0x15200000 0x10000>;
+				interrupts = <0x00 0x99 0x04>;
+				win-mask = <0x07>;
+				iommus = <0x05 0x09>;
+				interconnects = <0x03 0x92 0x04 0x03 0xa1 0x04>;
+				interconnect-names = "dma-mem", "dma-mem";
+				nvidia,dc-ctrlnum = <0x00>;
+				nvidia,cmu-enable = <0x01>;
+				nvidia,bpmp = <0x02>;
+				clocks = <0x02 0x9c 0x02 0x9e 0x02 0x9b 0x02 0x9f 0x02 0xa0 0x02 0x9d 0x02 0x206 0x02 0x207 0x02 0x210 0x02 0x10d 0x02 0x10b 0x02 0x3a>;
+				clock-names = "nvdisplay_disp", "nvdisplayhub", "nvdisplay_p0", "nvdisplay_p1", "nvdisplay_p2", "nvdisp_dsc", "pll_d", "plld2", "plld3", "pllp_display", "pll_d_out1", "disp1_emc";
+				resets = <0x02 0x5c 0x02 0x5d 0x02 0x5e 0x02 0x5f 0x02 0x60 0x02 0x61 0x02 0x62 0x02 0x59>;
+				reset-names = "misc", "wgrp0", "wgrp1", "wgrp2", "wgrp3", "wgrp4", "wgrp5", "head0";
+				power-domains = <0x02 0x02 0x02 0x03 0x02 0x04 0x02 0x02 0x02 0x02>;
+				power-domain-names = "disa", "disb", "disc", "sor", "dpaux";
+				nvidia,dc-flags = <0x01>;
+				nvidia,emc-clk-rate = <0x11e1a300>;
+				nvidia,fb-bpp = <0x20>;
+				nvidia,fb-flags = <0x01>;
+				nvidia,fb-win = <0x00>;
+				nvidia,dc-connector = <0x81>;
+				fb_reserved = <0x85>;
+				avdd_hdmi-supply = <0x28>;
+				avdd_hdmi_pll-supply = <0x14>;
+				vdd_hdmi_5v0-supply = <0x2b>;
+				status = "okay";
+				phandle = <0x80>;
+			};
+		};
+
+		sor1 {
+			compatible = "nvidia,tegra186-sor1";
+			reg = <0x15580000 0x40000>;
+			interrupts = <0x00 0x9e 0x04>;
+			nvidia,sor-ctrlnum = <0x01>;
+			nvidia,dpaux = <0x83>;
+			nvidia,xbar-ctrl = <0x00 0x01 0x02 0x03 0x04>;
+			clocks = <0x02 0x5d 0x02 0x27 0x02 0x268 0x02 0x129 0x02 0x20b 0x02 0x10d 0x02 0x88 0x02 0x66 0x02 0x58 0x02 0x62>;
+			clock-names = "sor1_ref", "sor_safe", "sor1_pad_clkout", "sor1", "pll_dp", "pllp_out0", "maud", "hda", "hda2codec_2x", "hda2hdmi";
+			resets = <0x02 0x6c 0x02 0x0f 0x02 0x10 0x02 0x11>;
+			reset-names = "sor1", "hda_rst", "hda2codec_2x_rst", "hda2hdmi_rst";
+			nvidia,ddc-i2c-bus = <0x2c>;
+			nvidia,active-panel = <0x82>;
+			nvidia,hpd-gpio = <0x1a 0x79 0x01>;
+			status = "okay";
+			phandle = <0x81>;
+
+			hdmi-display {
+				compatible = "hdmi,display";
+				status = "okay";
+				generic-infoframe-type = <0x87>;
+				phandle = <0x82>;
+
+				disp-default-out {
+					nvidia,out-type = <0x01>;
+					nvidia,out-flags = <0x02>;
+					nvidia,out-parent-clk = "plld2";
+					nvidia,out-align = <0x00>;
+					nvidia,out-order = <0x00>;
+					nvidia,out-xres = <0x1000>;
+					nvidia,out-yres = <0x870>;
+				};
+			};
+
+			dp-display {
+				compatible = "dp, display";
+				status = "disabled";
+			};
+
+			prod-settings {
+				#prod-cells = <0x03>;
+				prod_list_hdmi_soc = "prod_c_hdmi_0m_54m", "prod_c_hdmi_54m_111m", "prod_c_hdmi_111m_223m", "prod_c_hdmi_223m_300m", "prod_c_hdmi_300m_600m";
+
+				prod_c_hdmi_0m_54m {
+					prod = <0x138 0xffffffff 0x333a3a3a 0x148 0xffffffff 0x00 0x58c 0xf0f0f00 0x5050000 0x590 0xf01f00 0x301f00 0x598 0xff000ff0 0x38000440 0x5a0 0x40ff00 0x00 0x5a8 0xff000000 0x54000000>;
+				};
+
+				prod_c_hdmi_54m_111m {
+					prod = <0x138 0xffffffff 0x333a3a3a 0x148 0xffffffff 0x00 0x58c 0xf0f0f00 0x5050100 0x590 0xf01f00 0x301f00 0x598 0xff000ff0 0x38000440 0x5a0 0x40ff00 0x400000 0x5a8 0xff000000 0x44000000>;
+				};
+
+				prod_c_hdmi_111m_223m {
+					prod = <0x138 0xffffffff 0x373a3a3a 0x148 0xffffffff 0x00 0x58c 0xf0f0f00 0x5050300 0x590 0xf01f00 0x301f00 0x598 0xff000ff0 0x38000440 0x5a0 0x40ff00 0x400000 0x5a8 0xff000000 0x34000000>;
+				};
+
+				prod_c_hdmi_223m_300m {
+					prod = <0x138 0xffffffff 0x333d3d3d 0x148 0xffffffff 0x00 0x58c 0xf0f0f00 0x5050300 0x590 0xf01f00 0x301f00 0x598 0xff000ff0 0x38000440 0x5a0 0x40ff00 0x404000 0x5a8 0xff000000 0x34000000>;
+				};
+
+				prod_c_hdmi_300m_600m {
+					prod = <0x138 0xffffffff 0x333d3d3d 0x148 0xffffffff 0x00 0x58c 0xf0f0f00 0x5050300 0x590 0xf01f00 0x301900 0x598 0xff000ff0 0x38000440 0x5a0 0x40ff00 0x406000 0x5a8 0xff000000 0x34000000>;
+				};
+			};
+		};
+
+		dpaux@155c0000 {
+			compatible = "nvidia,tegra186-dpaux";
+			reg = <0x155c0000 0x40000>;
+			interrupts = <0x00 0x9f 0x04>;
+			nvidia,dpaux-ctrlnum = <0x00>;
+			clocks = <0x02 0x60>;
+			clock-names = "dpaux";
+			resets = <0x02 0x05>;
+			reset-names = "dpaux";
+			status = "okay";
+			phandle = <0x84>;
+
+			prod-settings {
+				#prod-cells = <0x03>;
+
+				prod_c_dpaux_dp {
+					prod = <0x124 0x37fe 0x24c2>;
+				};
+
+				prod_c_dpaux_hdmi {
+					prod = <0x124 0x700 0x400>;
+				};
+			};
+		};
+
+		dpaux@15040000 {
+			compatible = "nvidia,tegra186-dpaux1";
+			reg = <0x15040000 0x40000>;
+			interrupts = <0x00 0xa0 0x04>;
+			nvidia,dpaux-ctrlnum = <0x01>;
+			clocks = <0x02 0x5f>;
+			clock-names = "dpaux1";
+			resets = <0x02 0x7c>;
+			reset-names = "dpaux1";
+			status = "okay";
+			phandle = <0x83>;
+
+			prod-settings {
+				#prod-cells = <0x03>;
+
+				prod_c_dpaux_dp {
+					prod = <0x124 0x37fe 0x24c2>;
+				};
+
+				prod_c_dpaux_hdmi {
+					prod = <0x124 0x700 0x400>;
+				};
+			};
+		};
+
+		vic@15340000 {
+			compatible = "nvidia,tegra186-vic";
+			reg = <0x15340000 0x40000>;
+			interrupts = <0x00 0xce 0x04>;
+			clocks = <0x02 0x7f>;
+			clock-names = "vic";
+			resets = <0x02 0x34>;
+			reset-names = "vic";
+			power-domains = <0x02 0x0c>;
+			interconnects = <0x03 0x6c 0x04 0x03 0x6d 0x04>;
+			interconnect-names = "dma-mem", "write";
+			iommus = <0x05 0x03>;
+		};
+
+		dsi@15400000 {
+			compatible = "nvidia,tegra186-dsi";
+			reg = <0x15400000 0x10000>;
+			interrupts = <0x00 0x15 0x04>;
+			clocks = <0x02 0x76 0x02 0x77 0x02 0x206>;
+			clock-names = "dsi", "lp", "parent";
+			resets = <0x02 0x07>;
+			reset-names = "dsi";
+			status = "disabled";
+			power-domains = <0x02 0x02>;
+			phandle = <0x24>;
+		};
+
+		padctl@15880000 {
+			compatible = "nvidia,tegra186-dsi-padctl";
+			reg = <0x15880000 0x10000>;
+			resets = <0x02 0x06>;
+			reset-names = "dsi";
+			status = "disabled";
+		};
+
+		dsi@15900000 {
+			compatible = "nvidia,tegra186-dsi";
+			reg = <0x15900000 0x10000>;
+			interrupts = <0x00 0x16 0x04>;
+			clocks = <0x02 0xe7 0x02 0xe8 0x02 0x206>;
+			clock-names = "dsi", "lp", "parent";
+			resets = <0x02 0x3f>;
+			reset-names = "dsi";
+			status = "disabled";
+			power-domains = <0x02 0x02>;
+			phandle = <0x58>;
+		};
+
+		dsi@15940000 {
+			compatible = "nvidia,tegra186-dsi";
+			reg = <0x15940000 0x10000>;
+			interrupts = <0x00 0x17 0x04>;
+			clocks = <0x02 0xe9 0x02 0xea 0x02 0x206>;
+			clock-names = "dsi", "lp", "parent";
+			resets = <0x02 0x40>;
+			reset-names = "dsi";
+			status = "disabled";
+			power-domains = <0x02 0x02>;
+			phandle = <0x59>;
+		};
+
+		nvenc@154c0000 {
+			compatible = "nvidia,tegra186-nvenc";
+			reg = <0x154c0000 0x40000>;
+			clocks = <0x02 0x83>;
+			clock-names = "nvenc";
+			resets = <0x02 0x7e>;
+			reset-names = "nvenc";
+			power-domains = <0x02 0x08>;
+			iommus = <0x05 0x07>;
+			status = "okay";
+		};
+
+		nvdec@15480000 {
+			compatible = "nvidia,tegra186-nvdec";
+			reg = <0x15480000 0x40000>;
+			clocks = <0x02 0x81 0x02 0x125>;
+			clock-names = "nvdec", "kfuse";
+			resets = <0x02 0x7d>;
+			reset-names = "nvdec";
+			power-domains = <0x02 0x06>;
+			iommus = <0x05 0x06>;
+			status = "okay";
+		};
+
+		nvjpg@15380000 {
+			compatible = "nvidia,tegra186-nvjpg";
+			reg = <0x15380000 0x40000>;
+			interrupts = <0x00 0xc6 0x04>;
+			clocks = <0x02 0x82>;
+			clock-names = "nvjpg";
+			resets = <0x02 0x7f>;
+			reset-names = "nvjpg";
+			power-domains = <0x02 0x07>;
+			iommus = <0x05 0x08>;
+			status = "okay";
+		};
+	};
+
+	kfuse@3830000 {
+		compatible = "nvidia,tegra186-kfuse";
+		reg = <0x00 0x3830000 0x00 0x10000>;
+		clocks = <0x02 0x125>;
+		clock-names = "kfuse";
+		status = "okay";
+	};
+
+	gpu@17000000 {
+		compatible = "nvidia,gp10b";
+		reg = <0x00 0x17000000 0x00 0x1000000 0x00 0x18000000 0x00 0x1000000>;
+		interrupts = <0x00 0x46 0x04 0x00 0x47 0x04>;
+		interrupt-names = "stall", "nonstall";
+		clocks = <0x02 0x136 0x02 0x01>;
+		clock-names = "gpu", "pwr";
+		resets = <0x02 0x0e>;
+		reset-names = "gpu";
+		nvidia,host1x = <0x63>;
+		status = "okay";
+		power-domains = <0x02 0x2b>;
+		interconnects = <0x03 0x58 0x04 0x03 0x59 0x04 0x03 0x88 0x04 0x03 0x89 0x04>;
+		interconnect-names = "dma-mem", "write-0", "read-1", "write-1";
+	};
+
+	sram@30000000 {
+		compatible = "nvidia,tegra186-sysram", "mmio-sram";
+		reg = <0x00 0x3004e000 0x00 0x2000>;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges = <0x00 0x00 0x3004e000 0x2000>;
+
+		sram@4e000 {
+			reg = <0x00 0x1000>;
+			label = "cpu-bpmp-tx";
+			pool;
+			phandle = <0x2e>;
+		};
+
+		sram@4f000 {
+			reg = <0x1000 0x1000>;
+			label = "cpu-bpmp-rx";
+			pool;
+			phandle = <0x2f>;
+		};
+	};
+
+	bpmp {
+		compatible = "nvidia,tegra186-bpmp";
+		interconnects = <0x03 0x93 0x04 0x03 0x94 0x04 0x03 0x95 0x04 0x03 0x96 0x04>;
+		interconnect-names = "read", "write", "dma-mem", "dma-write";
+		iommus = <0x05 0x32>;
+		mboxes = <0x2d 0x00 0x13>;
+		shmem = <0x2e 0x2f>;
+		#clock-cells = <0x01>;
+		#reset-cells = <0x01>;
+		#power-domain-cells = <0x01>;
+		phandle = <0x02>;
+
+		i2c {
+			compatible = "nvidia,tegra186-bpmp-i2c";
+			nvidia,bpmp-bus-id = <0x05>;
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			status = "okay";
+			phandle = <0x5a>;
+
+			pmic@3c {
+				compatible = "maxim,max77620";
+				reg = <0x3c>;
+				interrupt-parent = <0x21>;
+				interrupts = <0x18 0x08>;
+				#interrupt-cells = <0x02>;
+				interrupt-controller;
+				#gpio-cells = <0x02>;
+				gpio-controller;
+				pinctrl-names = "default";
+				pinctrl-0 = <0x30>;
+				phandle = <0x1b>;
+
+				pinmux {
+					phandle = <0x30>;
+
+					gpio0 {
+						pins = "gpio0";
+						function = "gpio";
+					};
+
+					gpio1 {
+						pins = "gpio1";
+						function = "fps-out";
+						maxim,active-fps-source = <0x00>;
+					};
+
+					gpio2 {
+						pins = "gpio2";
+						function = "fps-out";
+						maxim,active-fps-source = <0x01>;
+					};
+
+					gpio3 {
+						pins = "gpio3";
+						function = "fps-out";
+						maxim,active-fps-source = <0x01>;
+					};
+
+					gpio4 {
+						pins = "gpio4";
+						function = "32k-out1";
+						drive-push-pull = <0x01>;
+					};
+
+					gpio5 {
+						pins = "gpio5";
+						function = "gpio";
+						drive-push-pull = <0x00>;
+					};
+
+					gpio6 {
+						pins = "gpio6";
+						function = "gpio";
+						drive-push-pull = <0x01>;
+					};
+
+					gpio7 {
+						pins = "gpio7";
+						function = "gpio";
+						drive-push-pull = <0x01>;
+					};
+				};
+
+				fps {
+
+					fps0 {
+						maxim,fps-event-source = <0x00>;
+						maxim,shutdown-fps-time-period-us = <0x280>;
+					};
+
+					fps1 {
+						maxim,fps-event-source = <0x01>;
+						maxim,shutdown-fps-time-period-us = <0x280>;
+					};
+
+					fps2 {
+						maxim,fps-event-source = <0x00>;
+						maxim,shutdown-fps-time-period-us = <0x280>;
+					};
+				};
+
+				regulators {
+					in-sd0-supply = <0x19>;
+					in-sd1-supply = <0x19>;
+					in-sd2-supply = <0x19>;
+					in-sd3-supply = <0x19>;
+					in-ldo0-1-supply = <0x19>;
+					in-ldo2-supply = <0x19>;
+					in-ldo3-5-supply = <0x19>;
+					in-ldo4-6-supply = <0x17>;
+					in-ldo7-8-supply = <0x31>;
+
+					sd0 {
+						regulator-name = "VDD_DDR_1V1_PMIC";
+						regulator-min-microvolt = <0x10c8e0>;
+						regulator-max-microvolt = <0x10c8e0>;
+						regulator-always-on;
+						regulator-boot-on;
+					};
+
+					sd1 {
+						regulator-name = "AVDD_DSI_CSI_1V2";
+						regulator-min-microvolt = <0x124f80>;
+						regulator-max-microvolt = <0x124f80>;
+						phandle = <0x31>;
+					};
+
+					sd2 {
+						regulator-name = "VDD_1V8";
+						regulator-min-microvolt = <0x1b7740>;
+						regulator-max-microvolt = <0x1b7740>;
+						phandle = <0x17>;
+					};
+
+					sd3 {
+						regulator-name = "VDD_3V3_SYS";
+						regulator-min-microvolt = <0x325aa0>;
+						regulator-max-microvolt = <0x325aa0>;
+						phandle = <0x15>;
+					};
+
+					ldo0 {
+						regulator-name = "VDD_1V8_AP_PLL";
+						regulator-min-microvolt = <0x1b7740>;
+						regulator-max-microvolt = <0x1b7740>;
+						phandle = <0x16>;
+					};
+
+					ldo2 {
+						regulator-name = "VDDIO_3V3_AOHV";
+						regulator-min-microvolt = <0x325aa0>;
+						regulator-max-microvolt = <0x325aa0>;
+						regulator-always-on;
+						regulator-boot-on;
+					};
+
+					ldo3 {
+						regulator-name = "VDDIO_SDMMC1_AP";
+						regulator-min-microvolt = <0x1b7740>;
+						regulator-max-microvolt = <0x325aa0>;
+						phandle = <0x5b>;
+					};
+
+					ldo4 {
+						regulator-name = "VDD_RTC";
+						regulator-min-microvolt = <0xf4240>;
+						regulator-max-microvolt = <0xf4240>;
+					};
+
+					ldo5 {
+						regulator-name = "VDDIO_SDMMC3_AP";
+						regulator-min-microvolt = <0x2ab980>;
+						regulator-max-microvolt = <0x2ab980>;
+						phandle = <0x5c>;
+					};
+
+					ldo7 {
+						regulator-name = "VDD_HDMI_1V05";
+						regulator-min-microvolt = <0x100590>;
+						regulator-max-microvolt = <0x100590>;
+						phandle = <0x28>;
+					};
+
+					ldo8 {
+						regulator-name = "VDD_PEX_1V05";
+						regulator-min-microvolt = <0x100590>;
+						regulator-max-microvolt = <0x100590>;
+						phandle = <0x22>;
+					};
+				};
+			};
+		};
+
+		thermal {
+			compatible = "nvidia,tegra186-bpmp-thermal";
+			#thermal-sensor-cells = <0x01>;
+			phandle = <0x34>;
+		};
+	};
+
+	cpus {
+		#address-cells = <0x02>;
+		#size-cells = <0x00>;
+
+		cpu@0 {
+			compatible = "nvidia,tegra186-denver";
+			device_type = "cpu";
+			i-cache-size = <0x20000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x200>;
+			d-cache-size = <0x10000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x32>;
+			reg = <0x00 0x00>;
+			enable-method = "psci";
+		};
+
+		cpu@1 {
+			compatible = "nvidia,tegra186-denver";
+			device_type = "cpu";
+			i-cache-size = <0x20000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x200>;
+			d-cache-size = <0x10000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x32>;
+			reg = <0x00 0x01>;
+			enable-method = "psci";
+		};
+
+		cpu@2 {
+			compatible = "arm,cortex-a57";
+			device_type = "cpu";
+			i-cache-size = <0xc000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x100>;
+			d-cache-size = <0x8000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x33>;
+			reg = <0x00 0x100>;
+			enable-method = "psci";
+		};
+
+		cpu@3 {
+			compatible = "arm,cortex-a57";
+			device_type = "cpu";
+			i-cache-size = <0xc000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x100>;
+			d-cache-size = <0x8000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x33>;
+			reg = <0x00 0x101>;
+			enable-method = "psci";
+		};
+
+		cpu@4 {
+			compatible = "arm,cortex-a57";
+			device_type = "cpu";
+			i-cache-size = <0xc000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x100>;
+			d-cache-size = <0x8000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x33>;
+			reg = <0x00 0x102>;
+			enable-method = "psci";
+		};
+
+		cpu@5 {
+			compatible = "arm,cortex-a57";
+			device_type = "cpu";
+			i-cache-size = <0xc000>;
+			i-cache-line-size = <0x40>;
+			i-cache-sets = <0x100>;
+			d-cache-size = <0x8000>;
+			d-cache-line-size = <0x40>;
+			d-cache-sets = <0x100>;
+			next-level-cache = <0x33>;
+			reg = <0x00 0x103>;
+			enable-method = "psci";
+		};
+
+		l2-cache0 {
+			compatible = "cache";
+			cache-unified;
+			cache-level = <0x02>;
+			cache-size = <0x200000>;
+			cache-line-size = <0x40>;
+			cache-sets = <0x800>;
+			phandle = <0x32>;
+		};
+
+		l2-cache1 {
+			compatible = "cache";
+			cache-unified;
+			cache-level = <0x02>;
+			cache-size = <0x200000>;
+			cache-line-size = <0x40>;
+			cache-sets = <0x800>;
+			phandle = <0x33>;
+		};
+	};
+
+	thermal-zones {
+
+		a57 {
+			polling-delay = <0x7d0>;
+			polling-delay-passive = <0x3e8>;
+			thermal-sensors = <0x34 0x02>;
+
+			trips {
+
+				fan0 {
+					temperature = <0xafc8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf010>;
+				};
+
+				fan1 {
+					temperature = <0xd6d8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf011>;
+				};
+
+				fan2 {
+					temperature = <0xfde8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf012>;
+				};
+
+				fan3 {
+					temperature = <0x124f8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf013>;
+				};
+
+				critical {
+					temperature = <0x18a88>;
+					hysteresis = <0x00>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+
+				fan0 {
+					trip = <0xf010>;
+					cooling-device = <0xf001 0x01 0x01>;
+				};
+
+				fan1 {
+					trip = <0xf011>;
+					cooling-device = <0xf001 0x02 0x02>;
+				};
+
+				fan2 {
+					trip = <0xf012>;
+					cooling-device = <0xf001 0x03 0x03>;
+				};
+
+				fan3 {
+					trip = <0xf013>;
+					cooling-device = <0xf001 0x04 0x04>;
+				};
+			};
+		};
+
+		denver {
+			polling-delay = <0x7d0>;
+			polling-delay-passive = <0x3e8>;
+			thermal-sensors = <0x34 0x04>;
+
+			trips {
+
+				fan0 {
+					temperature = <0xafc8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf020>;
+				};
+
+				fan1 {
+					temperature = <0xd6d8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf021>;
+				};
+
+				fan2 {
+					temperature = <0xfde8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf022>;
+				};
+
+				fan3 {
+					temperature = <0x124f8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf023>;
+				};
+
+				critical {
+					temperature = <0x18a88>;
+					hysteresis = <0x00>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+
+				fan0 {
+					trip = <0xf020>;
+					cooling-device = <0xf001 0x01 0x01>;
+				};
+
+				fan1 {
+					trip = <0xf021>;
+					cooling-device = <0xf001 0x02 0x02>;
+				};
+
+				fan2 {
+					trip = <0xf022>;
+					cooling-device = <0xf001 0x03 0x03>;
+				};
+
+				fan3 {
+					trip = <0xf023>;
+					cooling-device = <0xf001 0x04 0x04>;
+				};
+			};
+		};
+
+		gpu {
+			polling-delay = <0x7d0>;
+			polling-delay-passive = <0x1f4>;
+			thermal-sensors = <0x34 0x03>;
+			status = "okay";
+
+			trips {
+
+				fan0 {
+					temperature = <0xafc8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf030>;
+				};
+
+				fan1 {
+					temperature = <0xd6d8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf031>;
+				};
+
+				fan2 {
+					temperature = <0xfde8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf032>;
+				};
+
+				fan3 {
+					temperature = <0x124f8>;
+					hysteresis = <0x1388>;
+					type = "active";
+					phandle = <0xf033>;
+				};
+
+				critical {
+					temperature = <0x182b8>;
+					hysteresis = <0x00>;
+					type = "critical";
+					phandle = <0x5d>;
+				};
+			};
+
+			cooling-maps {
+
+				fan0 {
+					trip = <0xf030>;
+					cooling-device = <0xf001 0x01 0x01>;
+				};
+
+				fan1 {
+					trip = <0xf031>;
+					cooling-device = <0xf001 0x02 0x02>;
+				};
+
+				fan2 {
+					trip = <0xf032>;
+					cooling-device = <0xf001 0x03 0x03>;
+				};
+
+				fan3 {
+					trip = <0xf033>;
+					cooling-device = <0xf001 0x04 0x04>;
+				};
+			};
+		};
+
+		pll {
+			polling-delay = <0x00>;
+			polling-delay-passive = <0x3e8>;
+			thermal-sensors = <0x34 0x05>;
+
+			trips {
+
+				critical {
+					temperature = <0x18a88>;
+					hysteresis = <0x00>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+			};
+		};
+
+		always_on {
+			polling-delay = <0x00>;
+			polling-delay-passive = <0x3e8>;
+			thermal-sensors = <0x34 0x06>;
+
+			trips {
+
+				critical {
+					temperature = <0x18a88>;
+					hysteresis = <0x00>;
+					type = "critical";
+				};
+			};
+
+			cooling-maps {
+			};
+		};
+
+		cpu {
+			polling-delay = <0x00>;
+			polling-delay-passive = <0x1f4>;
+			status = "okay";
+
+			trips {
+
+				critical {
+					temperature = <0x178f4>;
+					hysteresis = <0x00>;
+					type = "critical";
+					phandle = <0x5e>;
+				};
+
+				hot {
+					temperature = <0x13498>;
+					hysteresis = <0x7d0>;
+					type = "hot";
+					phandle = <0x5f>;
+				};
+
+				active {
+					temperature = <0xf230>;
+					hysteresis = <0x7d0>;
+					type = "active";
+					phandle = <0x60>;
+				};
+
+				passive {
+					temperature = <0xafc8>;
+					hysteresis = <0x7d0>;
+					type = "passive";
+					phandle = <0x61>;
+				};
+			};
+		};
+
+		aux {
+			polling-delay = <0x00>;
+			polling-delay-passive = <0x1f4>;
+			status = "okay";
+
+			trips {
+
+				critical {
+					temperature = <0x15f90>;
+					hysteresis = <0x00>;
+					type = "critical";
+					phandle = <0x62>;
+				};
+			};
+		};
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <0x01 0x0d 0xf08 0x01 0x0e 0xf08 0x01 0x0b 0xf08 0x01 0x0a 0xf08>;
+		interrupt-parent = <0x01>;
+		always-on;
+	};
+
+	tegra-cache {
+		compatible = "nvidia,t18x-cache";
+		status = "disabled";
+	};
+
+	aliases {
+		spi0 = "/spi@3210000";
+		spi1 = "/spi@c260000";
+		i2c0 = "/i2c@3160000";
+		i2c1 = "/i2c@c240000";
+		i2c2 = "/i2c@3180000";
+		i2c3 = "/i2c@3190000";
+		i2c4 = "/bpmp/i2c";
+		i2c5 = "/i2c@31b0000";
+		i2c6 = "/i2c@31c0000";
+		i2c7 = "/i2c@c250000";
+		i2c8 = "/i2c@31e0000";
+		ethernet0 = "/ethernet@2490000";
+		mmc0 = "/mmc@3460000";
+		serial0 = "/serial@3100000";
+		serial2 = "/serial@c280000";
+		sdhci0 = "/mmc@3400000";
+		sdhci1 = "/mmc@3420000";
+		sdhci2 = "/mmc@3440000";
+		sdhci3 = "/mmc@3460000";
+	};
+
+	chosen {
+		bootargs = "earlycon=uart8250,mmio32,0x0c280000 console=ttyS2,115200n8";
+		stdout-path = "serial2:115200n8";
+	};
+
+	memory@80000000 {
+		device_type = "memory";
+		reg = <0x00 0x80000000 0x00 0x70000000>;
+	};
+
+	timer@3010000 {
+		status = "okay";
+	};
+
+	pwm@c340000 {
+		compatible = "nvidia,tegra186-pwm";
+		reg = <0x00 0xc340000 0x00 0x10000>;
+		clocks = <0x02 0xe1>;
+		clock-names = "pwm";
+		resets = <0x02 0x66>;
+		reset-names = "pwm";
+		#pwm-cells = <0x02>;
+		status = "okay";
+		phandle = <0xf000>;
+	};
+
+	tachometer@39c0000 {
+		compatible = "nvidia,pwm-tegra186-tachometer";
+		reg = <0x00 0x39c0000 0x00 0x10>;
+		#pwm-cells = <0x02>;
+		clocks = <0x02 0xa6>;
+		clock-names = "tach";
+		resets = <0x02 0x6d>;
+		reset-names = "tach";
+		pulse-per-rev = <0x02>;
+		capture-window-length = <0x08>;
+		status = "okay";
+	};
+
+	pwm-fan {
+		compatible = "pwm-fan";
+		pwms = <0xf000 0x00 0xb116>;
+		cooling-levels = <0x00 0x82 0xa0 0xc8 0xff>;
+		#cooling-cells = <0x02>;
+		status = "okay";
+		phandle = <0xf001>;
+	};
+
+	gpio-keys {
+		compatible = "gpio-keys";
+
+		power {
+			label = "Power";
+			gpios = <0x06 0x38 0x01>;
+			linux,input-type = <0x01>;
+			linux,code = <0x74>;
+			debounce-interval = <0x0a>;
+			wakeup-event-action = <0x01>;
+			wakeup-source;
+		};
+
+		volume-up {
+			label = "Volume Up";
+			gpios = <0x06 0x39 0x01>;
+			linux,input-type = <0x01>;
+			linux,code = <0x73>;
+			debounce-interval = <0x0a>;
+		};
+
+		volume-down {
+			label = "Volume Down";
+			gpios = <0x06 0x3a 0x01>;
+			linux,input-type = <0x01>;
+			linux,code = <0x72>;
+			debounce-interval = <0x0a>;
+		};
+	};
+
+	psci {
+		compatible = "arm,psci-1.0";
+		status = "okay";
+		method = "smc";
+	};
+
+	regulator@0 {
+		compatible = "regulator-fixed";
+		regulator-name = "GND";
+		regulator-min-microvolt = <0x00>;
+		regulator-max-microvolt = <0x00>;
+		regulator-always-on;
+		regulator-boot-on;
+		phandle = <0x18>;
+	};
+
+	regulator@1 {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_5V0_SYS";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		regulator-always-on;
+		regulator-boot-on;
+		phandle = <0x19>;
+	};
+
+	regulator@2 {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_1V8_AP";
+		regulator-min-microvolt = <0x1b7740>;
+		regulator-max-microvolt = <0x1b7740>;
+		gpio = <0x1b 0x01 0x00>;
+		enable-active-high;
+		vin-supply = <0x17>;
+		phandle = <0x14>;
+	};
+
+	regulator@3 {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_5V0_HDMI_CON";
+		regulator-min-microvolt = <0x4c4b40>;
+		regulator-max-microvolt = <0x4c4b40>;
+		vin-supply = <0x19>;
+		phandle = <0x2b>;
+	};
+
+	__symbols__ {
+		gpio = "/gpio@2200000";
+		phy = "/ethernet@2490000/mdio/phy@0";
+		adma = "/aconnect@2900000/dma-controller@2930000";
+		agic = "/aconnect@2900000/interrupt-controller@2a40000";
+		tegra_ahub = "/aconnect@2900000/ahub@2900800";
+		tegra_admaif = "/aconnect@2900000/ahub@2900800/admaif@290f000";
+		tegra_i2s1 = "/aconnect@2900000/ahub@2900800/i2s@2901000";
+		tegra_i2s2 = "/aconnect@2900000/ahub@2900800/i2s@2901100";
+		tegra_i2s3 = "/aconnect@2900000/ahub@2900800/i2s@2901200";
+		tegra_i2s4 = "/aconnect@2900000/ahub@2900800/i2s@2901300";
+		tegra_i2s5 = "/aconnect@2900000/ahub@2900800/i2s@2901400";
+		tegra_i2s6 = "/aconnect@2900000/ahub@2900800/i2s@2901500";
+		tegra_dmic1 = "/aconnect@2900000/ahub@2900800/dmic@2904000";
+		tegra_dmic2 = "/aconnect@2900000/ahub@2900800/dmic@2904100";
+		tegra_dmic3 = "/aconnect@2900000/ahub@2900800/dmic@2904200";
+		tegra_dmic4 = "/aconnect@2900000/ahub@2900800/dmic@2904300";
+		tegra_dspk1 = "/aconnect@2900000/ahub@2900800/dspk@2905000";
+		tegra_dspk2 = "/aconnect@2900000/ahub@2900800/dspk@2905100";
+		mc = "/memory-controller@2c00000";
+		emc = "/memory-controller@2c00000/external-memory-controller@2c60000";
+		uarta = "/serial@3100000";
+		uartb = "/serial@3110000";
+		uartd = "/serial@3130000";
+		uarte = "/serial@3140000";
+		uartf = "/serial@3150000";
+		gen1_i2c = "/i2c@3160000";
+		cam_i2c = "/i2c@3180000";
+		ddc = "/i2c@3190000";
+		dp_aux_ch1_i2c = "/i2c@3190000";
+		pwr_i2c = "/i2c@31a0000";
+		dp_aux_ch0_i2c = "/i2c@31b0000";
+		gen7_i2c = "/i2c@31c0000";
+		gen9_i2c = "/i2c@31e0000";
+		sdmmc1 = "/mmc@3400000";
+		sdmmc2 = "/mmc@3420000";
+		sdmmc3 = "/mmc@3440000";
+		sdmmc4 = "/mmc@3460000";
+		padctl = "/padctl@3520000";
+		micro_b = "/padctl@3520000/pads/usb2/lanes/usb2-0";
+		gic = "/interrupt-controller@3881000";
+		hsp_top0 = "/hsp@3c00000";
+		gen2_i2c = "/i2c@c240000";
+		gen8_i2c = "/i2c@c250000";
+		uartc = "/serial@c280000";
+		uartg = "/serial@c290000";
+		rtc = "/rtc@c2a0000";
+		gpio_aon = "/gpio@c2f0000";
+		pmc = "/pmc@c360000";
+		sdmmc1_3v3 = "/pmc@c360000/sdmmc1-3v3";
+		sdmmc1_1v8 = "/pmc@c360000/sdmmc1-1v8";
+		sdmmc2_3v3 = "/pmc@c360000/sdmmc2-3v3";
+		sdmmc2_1v8 = "/pmc@c360000/sdmmc2-1v8";
+		sdmmc3_3v3 = "/pmc@c360000/sdmmc3-3v3";
+		sdmmc3_1v8 = "/pmc@c360000/sdmmc3-1v8";
+		smmu = "/iommu@12000000";
+		dpaux1 = "/host1x@13e00000/dpaux@15040000";
+		state_dpaux1_aux = "/host1x@13e00000/dpaux@15040000/pinmux-aux";
+		state_dpaux1_i2c = "/host1x@13e00000/dpaux@15040000/pinmux-i2c";
+		state_dpaux1_off = "/host1x@13e00000/dpaux@15040000/pinmux-off";
+		dsia = "/host1x@13e00000/dsi@15300000";
+		dsib = "/host1x@13e00000/dsi@15400000";
+		sor0 = "/host1x@13e00000/sor@15540000";
+		sor1 = "/host1x@13e00000/sor@15580000";
+		dpaux = "/host1x@13e00000/dpaux@155c0000";
+		state_dpaux_aux = "/host1x@13e00000/dpaux@155c0000/pinmux-aux";
+		state_dpaux_i2c = "/host1x@13e00000/dpaux@155c0000/pinmux-i2c";
+		state_dpaux_off = "/host1x@13e00000/dpaux@155c0000/pinmux-off";
+		dsic = "/host1x@13e00000/dsi@15900000";
+		dsid = "/host1x@13e00000/dsi@15940000";
+		cpu_bpmp_tx = "/sram@30000000/sram@4e000";
+		cpu_bpmp_rx = "/sram@30000000/sram@4f000";
+		bpmp = "/bpmp";
+		bpmp_i2c = "/bpmp/i2c";
+		pmic = "/bpmp/i2c/pmic@3c";
+		max77620_default = "/bpmp/i2c/pmic@3c/pinmux";
+		avdd_dsi_csi = "/bpmp/i2c/pmic@3c/regulators/sd1";
+		vdd_1v8 = "/bpmp/i2c/pmic@3c/regulators/sd2";
+		vdd_3v3_sys = "/bpmp/i2c/pmic@3c/regulators/sd3";
+		vdd_1v8_pll = "/bpmp/i2c/pmic@3c/regulators/ldo0";
+		vddio_sdmmc1 = "/bpmp/i2c/pmic@3c/regulators/ldo3";
+		vddio_sdmmc3 = "/bpmp/i2c/pmic@3c/regulators/ldo5";
+		vdd_hdmi_1v05 = "/bpmp/i2c/pmic@3c/regulators/ldo7";
+		vdd_pex = "/bpmp/i2c/pmic@3c/regulators/ldo8";
+		bpmp_thermal = "/bpmp/thermal";
+		L2_DENVER = "/cpus/l2-cache0";
+		L2_A57 = "/cpus/l2-cache1";
+		gpu_alert0 = "/thermal-zones/gpu/trips/critical";
+		cpu_trip_critical = "/thermal-zones/cpu/trips/critical";
+		cpu_trip_hot = "/thermal-zones/cpu/trips/hot";
+		cpu_trip_active = "/thermal-zones/cpu/trips/active";
+		cpu_trip_passive = "/thermal-zones/cpu/trips/passive";
+		aux_alert0 = "/thermal-zones/aux/trips/critical";
+		gnd = "/regulator@0";
+		vdd_5v0_sys = "/regulator@1";
+		vdd_1v8_ap = "/regulator@2";
+		vdd_hdmi = "/regulator@3";
+	};
+
+	sound {
+		status = "okay";
+		clocks = <0x02 0x10f 0x02 0xf6>;
+		clock-names = "pll_a", "plla_out0";
+		assigned-clocks = <0x02 0x10f 0x02 0xf6 0x02 0x7c>;
+		assigned-clock-parents = <0x00 0x02 0x10f 0x02 0xf6>;
+		assigned-clock-rates = <0xf60c480>;
+		iommus = <0x05 0x1e>;
+		compatible = "nvidia,tegra186-audio-graph-card";
+		dais = <0x2006b 0x2006c 0x2006d 0x2006e 0x2006f 0x20070 0x20071 0x20072 0x20073 0x20074 0x20075 0x20076 0x20077 0x20078 0x20079 0x2007a 0x2007b 0x2007c 0x2007d 0x2007e 0x2007f 0x20080 0x20081 0x20082 0x20083 0x20084 0x20085 0x20086>;
+		label = "NVIDIA Jetson TX2 NX APE";
+	};
+
+	dma-controller@2600000 {
+		compatible = "nvidia,tegra186-gpcdma";
+		reg = <0x00 0x2600000 0x00 0x210000>;
+		resets = <0x02 0x46>;
+		reset-names = "gpcdma";
+		interrupts = <0x00 0x4b 0x04 0x00 0x4c 0x04 0x00 0x4d 0x04 0x00 0x4e 0x04 0x00 0x4f 0x04 0x00 0x50 0x04 0x00 0x51 0x04 0x00 0x52 0x04 0x00 0x53 0x04 0x00 0x54 0x04 0x00 0x55 0x04 0x00 0x56 0x04 0x00 0x57 0x04 0x00 0x58 0x04 0x00 0x59 0x04 0x00 0x5a 0x04 0x00 0x5b 0x04 0x00 0x5c 0x04 0x00 0x5d 0x04 0x00 0x5e 0x04 0x00 0x5f 0x04 0x00 0x60 0x04 0x00 0x61 0x04 0x00 0x62 0x04 0x00 0x63 0x04 0x00 0x64 0x04 0x00 0x65 0x04 0x00 0x66 0x04 0x00 0x67 0x04 0x00 0x68 0x04 0x00 0x69 0x04 0x00 0x6a 0x04>;
+		#dma-cells = <0x01>;
+		iommus = <0x05 0x20>;
+		dma-coherent;
+		dma-channel-mask = <0xfffffffe>;
+		status = "okay";
+		phandle = <0x40000>;
+	};
+
+	spi@3210000 {
+		compatible = "nvidia,tegra186-spi";
+		reg = <0x00 0x3210000 0x00 0x10000>;
+		interrupts = <0x00 0x24 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		iommus = <0x05 0x20>;
+		dmas = <0x40000 0x0f 0x40000 0x0f>;
+		dma-names = "rx", "tx";
+		nvidia,clk-parents = "pll_p", "clk_m";
+		clocks = <0x02 0x31 0x02 0x10d 0x02 0x261>;
+		clock-names = "spi", "pll_p", "clk_m";
+		resets = <0x02 0x28>;
+		reset-names = "spi";
+		status = "okay";
+
+		spi@0 {
+			compatible = "tegra-spidev";
+			reg = <0x00>;
+			spi-max-frequency = <0x1f78a40>;
+
+			controller-data {
+				nvidia,enable-hw-based-cs;
+				nvidia,rx-clk-tap-delay = <0x08>;
+				nvidia,tx-clk-tap-delay = <0x16>;
+			};
+		};
+
+		spi@1 {
+			compatible = "tegra-spidev";
+			reg = <0x01>;
+			spi-max-frequency = <0x1f78a40>;
+
+			controller-data {
+				nvidia,enable-hw-based-cs;
+				nvidia,rx-clk-tap-delay = <0x08>;
+				nvidia,tx-clk-tap-delay = <0x16>;
+			};
+		};
+	};
+
+	spi@c260000 {
+		compatible = "nvidia,tegra186-spi";
+		reg = <0x00 0xc260000 0x00 0x10000>;
+		interrupts = <0x00 0x25 0x04>;
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		iommus = <0x05 0x20>;
+		dmas = <0x40000 0x10 0x40000 0x10>;
+		dma-names = "rx", "tx";
+		nvidia,clk-parents = "pll_p", "osc";
+		clocks = <0x02 0xde 0x02 0x10d 0x02 0x264>;
+		clock-names = "spi", "pll_p", "osc";
+		resets = <0x02 0x29>;
+		reset-names = "spi";
+		status = "okay";
+
+		spi@0 {
+			compatible = "tegra-spidev";
+			reg = <0x00>;
+			spi-max-frequency = <0x1f78a40>;
+
+			controller-data {
+				nvidia,enable-hw-based-cs;
+			};
+		};
+
+		spi@1 {
+			compatible = "tegra-spidev";
+			reg = <0x01>;
+			spi-max-frequency = <0x1f78a40>;
+
+			controller-data {
+				nvidia,enable-hw-based-cs;
+			};
+		};
+	};
+
+	axi2apb@2390000 {
+		compatible = "nvidia,tegra186-AXI2APB-bridge";
+		reg = <0x00 0x2390000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axi2apb@23a0000 {
+		compatible = "nvidia,tegra186-AXI2APB-bridge";
+		reg = <0x00 0x23a0000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axi2apb@23b0000 {
+		compatible = "nvidia,tegra186-AXI2APB-bridge";
+		reg = <0x00 0x23b0000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axi2apb@23c0000 {
+		compatible = "nvidia,tegra186-AXI2APB-bridge";
+		reg = <0x00 0x23c0000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axi2apb@23d0000 {
+		compatible = "nvidia,tegra186-AXI2APB-bridge";
+		reg = <0x00 0x23d0000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2100000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2100000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2110000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2110000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2120000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2120000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2130000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2130000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2140000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2140000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2150000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2150000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2160000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2160000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2170000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2170000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2180000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2180000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+
+	axip2p@2190000 {
+		compatible = "nvidia,tegra186-AXIP2P-bridge";
+		reg = <0x00 0x2190000 0x00 0x1000>;
+		clocks = <0x02 0x95>;
+		clock-names = "axi_cbb";
+		timeout = <0x17ae8>;
+		status = "okay";
+	};
+};

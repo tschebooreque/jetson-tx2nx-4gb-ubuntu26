@@ -34,6 +34,7 @@ OE4T `linux-tegra-5.10` (NVIDIA Jetson Linux R35.6 sources) supports Tegra194/23
 | PCIe | clear AFI sideband messages, as R32 does (0016) |
 | Display (tegradc) | eMMC boot ordering: wait for the DDC I2C adapter (0017) |
 | cpufreq | tegra186-cpufreq with one policy per cluster (A57 = cpu0,3–5, Denver = cpu1–2) (0018); MCE cluster C-state CC1 and Denver request restore (0019) |
+| SError | R32 SError hooks and Tegra186 machine-check handlers (0020); SYSRAM limited to the BPMP IPC window in the device tree |
 
 ## User space
 

@@ -20,14 +20,25 @@
   of R32's gp10b SMMU/ACR handling. Programming the memory-controller latency settings was tried and made no difference.
 - **USB keyboards** may log `-71` (EPROTO) errors at enumeration; they work afterwards.
 
-## Fixed: SError panics caused by the Denver cluster idle state
+## Fixed: SError panics (Denver cluster idle state, then a SYSRAM read)
 
-Earlier builds died with "Asynchronous SError Interrupt" (code 0xbf40c000) on all four A57 cores at once: under full
-CPU+GPU load within minutes with the Denver cores at 2035 MHz, and at idle after hours, also with Denver capped at
-1.8 GHz. With the Denver cores offline the same load ran 3 h clean. Stock L4T R32 tells the MCE the deepest cluster idle
-state it may use (cluster railgate CC7 is disabled in its device tree) and re-sends the Denver frequency request after a
-core power-down; the 5.10 kernel did neither, and the MCE counters showed the Denver cluster in CC7. Patch 0019 sets the
-cluster C-state on every CPU (`tegra186_cpufreq.cluster_cstate`, default 1 = CC1 clock gate) and restores the request.
-With it: 3 h full load at 2035 MHz on all six cores clean, and 4 h idle clean (the old kernel reset after 1.5 h). Check with
-`sudo cat /sys/kernel/debug/tegra_mce/cstats` (D15_CC7_ENTRIES must stay 0). `scripts/setup/denver-cap.sh` is no longer
-needed; it stays as a fallback.
+Earlier builds died with "Asynchronous SError Interrupt" (code 0xbf40c000) on all cores at once: under full CPU+GPU
+load within minutes with the Denver cores at 2035 MHz, and at idle after hours, also with Denver capped at 1.8 GHz.
+
+**Step 1, patch 0019.** Stock L4T R32 tells the MCE the deepest cluster idle state it may use (cluster railgate CC7 is
+disabled in its device tree) and re-sends the Denver frequency request after a core power-down; the 5.10 kernel did
+neither, and the MCE counters showed the Denver cluster in CC7. Patch 0019 sets the cluster C-state on every CPU
+(`tegra186_cpufreq.cluster_cstate`, default 1 = CC1 clock gate) and restores the request. With it the panics became
+rare (3 h full load clean), but one more SError came after 3 h 07 min.
+
+**Step 2, patch 0020 and the device tree.** Patch 0020 ports R32's SError hook and the Tegra186 machine-check handlers,
+so the kernel names the source before it panics. They reported a read of `0x3004be80` in SYSRAM that failed the
+security (GSC) check. Our device tree described the whole SYSRAM (`sram@30000000`, 320 KB) as `mmio-sram`; the kernel
+then maps memory that firmware protects, and a (speculative) access to it raises the SError. Stock R32 has no such node.
+The device tree now gives the kernel only the BPMP IPC window it needs: `sram@30000000` with
+`reg = <0 0x3004e000 0 0x2000>` (children `sram@4e000` and `sram@4f000`, 4 KB each); `/proc/iomem` shows
+`3004e000-3004ffff`.
+
+With both: 3 h full CPU+CUDA+glmark2 load clean on two modules (8465 and 8589 GPU runs without error), a 3 h run via
+kexec clean, and 1 day 16 h idle without a reset. `scripts/setup/denver-cap.sh` is no longer needed; it stays as a
+fallback. The fix is a working hypothesis backed by these runs, not by NVIDIA documentation.

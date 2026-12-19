@@ -27,8 +27,11 @@ nvcc (11.4 / 10.2). Best of 3 runs (GPU: after warm-up). Scripts: bench/ (run.sh
 
 | | Ubuntu 26.04 (glmark2 2023.01) | L4T R32.7.6 / 18.04 (glmark2 2014.03) |
 |---|---|---|
-| glmark2 | 4007 / 3848 / 3893, mean 3916 | 4325 / 4358 / 4365, mean 4349 |
-| glmark2-es2 | 3465 / 3557 / 3696, mean 3573 | 4341 / 4356 / 4325, mean 4341 |
+| glmark2 | 4211 / 4267 / 4276, mean 4251 | 4325 / 4358 / 4365, mean 4349 |
+| glmark2-es2 | 3727 / 3710 / 3702, mean 3713 | 4341 / 4356 / 4325, mean 4341 |
+
+26.04 numbers: kernel k13, eMMC boot, HDMI 1920x1080 (kernel k12 gave 3916 / 3573). A second module without a monitor
+(X at 640x480, no HDMI) gives 5098 / 4453; that is not comparable with a connected screen.
 
 GPU-bound scenes (terrain, buffer, desktop, effect2d, jellyfish, shadow, ideas) are equal or 2-6 % faster on 26.04;
 the difference is in scenes at 5000-7000 fps, where per-frame driver and X server overhead dominates. With the monitor
@@ -37,4 +40,6 @@ blanked (DPMS off) NVIDIA's driver presents at 1 frame per second, so wake the s
 ## Long stress (CPU on all six cores + GPU)
 
 Stock 18.04: 3 h clean. 26.04 before patch 0019: kernel panic within minutes with Denver at 2035 MHz (and at idle after
-hours). 26.04 with patch 0019, Denver at 2035 MHz: 3 h clean, 9381 GPU runs without error (see known issues).
+hours). 26.04 with patch 0019, Denver at 2035 MHz: 3 h clean, 9381 GPU runs without error, but one SError after 3 h 07 min on a
+later run. 26.04 with patch 0020 and the SYSRAM device tree fix (kernel k13, eMMC boot): 3 h CPU+CUDA+glmark2 clean on
+two modules, 8465 and 8589 GPU runs without error, top temperature 47 °C (see known issues).
