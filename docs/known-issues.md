@@ -40,5 +40,6 @@ The device tree now gives the kernel only the BPMP IPC window it needs: `sram@30
 `3004e000-3004ffff`.
 
 With both: 3 h full CPU+CUDA+glmark2 load clean on two modules (8465 and 8589 GPU runs without error), a 3 h run via
-kexec clean, and 1 day 16 h idle without a reset. `scripts/setup/denver-cap.sh` is no longer needed; it stays as a
+kexec clean, 1 day 16 h idle without a reset, and then 7 days of full CPU+CUDA+glmark2 load on both modules
+without a reset or error (425 140 and 437 164 CUDA runs, see the benchmark). `scripts/setup/denver-cap.sh` is no longer needed; it stays as a
 fallback. The fix is a working hypothesis backed by these runs, not by NVIDIA documentation.

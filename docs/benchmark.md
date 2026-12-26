@@ -43,3 +43,8 @@ Stock 18.04: 3 h clean. 26.04 before patch 0019: kernel panic within minutes wit
 hours). 26.04 with patch 0019, Denver at 2035 MHz: 3 h clean, 9381 GPU runs without error, but one SError after 3 h 07 min on a
 later run. 26.04 with patch 0020 and the SYSRAM device tree fix (kernel k13, eMMC boot): 3 h CPU+CUDA+glmark2 clean on
 two modules, 8465 and 8589 GPU runs without error, top temperature 47 °C (see known issues).
+
+Then one week on the same two modules (eMMC boot, kernel k13 with the SYSRAM device tree fix), 2026-12-19 21:16 to
+2026-12-26 18:00: CPU stress on all six cores, a CUDA loop and glmark2 under X, all at once. No reset on either module
+(same boot ID for the whole week, uptime over 7 days), CUDA 425 140 and 437 164 runs without error, 2 028 glmark2
+rounds each, no SError or machine-check report, no nvgpu error under load, top temperature 52 and 51 °C.
